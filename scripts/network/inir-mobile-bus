@@ -238,9 +238,13 @@ class Tray:
     def __init__(self):
         self.state = {"show": False, "title": "", "strength": 0, "lit": False, "color": "#ffffff"}
         self.bus, self.object, self.name, self.watch = None, 0, 0, 0
+        self.drawn = None, None  # what the icon was drawn from, and the icon
 
     def update(self, command):
-        self.state = {k: command.get(k, v) for k, v in self.state.items()}
+        before = self.state
+        self.state = {k: command.get(k, v) for k, v in before.items()}
+        if self.state == before:
+            return
         if self.state["show"] and not self.object:
             self.show()
         elif not self.state["show"] and self.object:
@@ -278,13 +282,23 @@ class Tray:
 
     def property(self, bus, sender, path, interface, name):
         title = self.state["title"]
+        if name == "IconPixmap":  # asked for far less often than the rest, and slow to make
+            return self.icon()
         return {
             "Category": GLib.Variant("s", "Communications"), "Id": GLib.Variant("s", "inir-mobile"),
             "Title": GLib.Variant("s", title), "Status": GLib.Variant("s", "Active"),
             "WindowId": GLib.Variant("i", 0), "ItemIsMenu": GLib.Variant("b", False),
-            "IconName": GLib.Variant("s", ""), "IconPixmap": GLib.Variant("a(iiay)", [self.picture()]),
-            "ToolTip": GLib.Variant("(sa(iiay)ss)", ("", [], title, "")),
+            "IconName": GLib.Variant("s", ""), "ToolTip": GLib.Variant("(sa(iiay)ss)", ("", [], title, "")),
         }.get(name)
+
+    def icon(self):
+        look = self.state["color"], self.state["strength"], self.state["lit"]
+        if self.drawn[0] != look:
+            wide, high, pixels = self.picture()
+            data = GLib.Variant.new_from_bytes(GLib.VariantType.new("ay"), GLib.Bytes.new(pixels), True)
+            entry = GLib.Variant.new_tuple(GLib.Variant("i", wide), GLib.Variant("i", high), data)
+            self.drawn = look, GLib.Variant.new_array(entry.get_type(), [entry])
+        return self.drawn[1]
 
     def picture(self, size=64):
         match = re.fullmatch(r"#(?:[0-9a-fA-F]{2})?([0-9a-fA-F]{6})", str(self.state["color"]))
