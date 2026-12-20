@@ -1159,6 +1159,9 @@ if [[ ! -d "$CURSOR_DIR/capitaine-cursors-light" ]]; then
       for variant in "$TEMP_DIR"/Capitaine\ Cursors*; do
         [[ -d "$variant" ]] && cp -r "$variant" "$CURSOR_DIR/"
       done
+      # The names the configs ask for; without them every pointer is niri's own arrow
+      [[ -e "$CURSOR_DIR/capitaine-cursors" || ! -d "$CURSOR_DIR/Capitaine Cursors" ]] || ln -s "Capitaine Cursors" "$CURSOR_DIR/capitaine-cursors"
+      [[ -e "$CURSOR_DIR/capitaine-cursors-light" || ! -d "$CURSOR_DIR/Capitaine Cursors - White" ]] || ln -s "Capitaine Cursors - White" "$CURSOR_DIR/capitaine-cursors-light"
       log_success "Capitaine cursors installed"
     fi
     
