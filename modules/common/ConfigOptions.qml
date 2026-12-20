@@ -1926,6 +1926,7 @@ JsonAdapter {
         property string ssid: "iNiR Hotspot"
         property string password: ""
         property string band: "bg" // "bg" = 2.4GHz, "a" = 5GHz
+        property bool keepAwake: true // no sleep while it is on, idle or with the lid closed, down to 10% of battery
     }
 
     property JsonObject keyboardIndicators: JsonObject {

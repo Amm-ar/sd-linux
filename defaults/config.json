@@ -1602,7 +1602,8 @@
     "hotspot": {
         "ssid": "iNiR Hotspot",
         "password": "",
-        "band": "bg"
+        "band": "bg",
+        "keepAwake": true
     },
     "keyboardIndicators": {
         "showPopup": true,

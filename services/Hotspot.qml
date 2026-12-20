@@ -5,6 +5,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.modules.common
+import qs.services
 
 // Shares this computer's internet over Wi-Fi (scripts/network/inir-hotspot). Name, password and band are the ones the
 // quick toggles of the other styles use: config hotspot.*.
@@ -24,6 +25,26 @@ Singleton {
     readonly property string statusText: root.busy ? (root._starting ? Translation.tr("Starting…") : Translation.tr("Stopping…"))
         : !root.on ? Translation.tr("Off")
         : root.clients === 0 ? Translation.tr("On") : root.clients === 1 ? Translation.tr("1 device") : Translation.tr("%1 devices").arg(root.clients)
+
+    // ─── Awake while it shares: sleep would switch the Wi-Fi and the modem off ───
+    // The screen still goes dark and locks. Idle asks here before it suspends; a closed lid is held off at logind.
+    // Sleep chosen by hand still sleeps, and so does a battery at 10%.
+    readonly property bool holdsAwake: root.on && (Config.options?.hotspot?.keepAwake ?? true)
+        && !(Battery.available && Battery.onBattery && Battery.percentage <= 0.1)
+    Process {
+        running: root.holdsAwake
+        command: ["systemd-inhibit", "--what=handle-lid-switch", "--mode=block", "--who=iNiR", "--why=Sharing the internet", "sleep", "infinity"]
+    }
+    // The lid locks on its own here, as the sleep it would have started does.
+    Process {
+        running: root.holdsAwake && (Config.options?.idle?.lockBeforeSleep ?? true)
+        command: ["gdbus", "monitor", "--system", "--dest", "org.freedesktop.UPower", "--object-path", "/org/freedesktop/UPower"]
+        stdout: SplitParser {
+            onRead: line => {
+                if (/'LidIsClosed': <true>/.test(line)) Quickshell.execDetached([Quickshell.shellPath("scripts/inir"), "lock", "activate"])
+            }
+        }
+    }
 
     property int watchers: 0
     onWatchersChanged: if (root.watchers > 0) root.refresh()

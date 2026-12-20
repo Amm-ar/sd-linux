@@ -37,6 +37,13 @@ Column {
         }
     }
     Rule {
+        visible: Hotspot.on
+        label: Translation.tr("Stay awake while sharing")
+        note: Translation.tr("Screen off or lid closed, to 10% battery")
+        on: Config.options?.hotspot?.keepAwake ?? true
+        onToggled: Config.setNestedValue("hotspot.keepAwake", !on)
+    }
+    Rule {
         visible: Hotspot.managed
         label: Translation.tr("Pause sharing")
         note: Translation.tr("They stay joined, offline")

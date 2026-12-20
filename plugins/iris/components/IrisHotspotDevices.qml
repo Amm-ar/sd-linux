@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.services
+import qs.modules.common
 import qs.modules.iris.style
 
 // Who is on the hotspot, each opening to its limits, and the two rules for everyone: pause, and ask about new ones.
@@ -16,6 +17,15 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 2 * root.d
 
+    IrisControlRow {
+        visible: Hotspot.on
+        plateRadius: root.rowRadius
+        glyph: "coffee"
+        label: Translation.tr("Stay awake while sharing")
+        detail: Translation.tr("Screen off or lid closed, to 10% battery")
+        on: Config.options?.hotspot?.keepAwake ?? true
+        onToggled: Config.setNestedValue("hotspot.keepAwake", !on)
+    }
     IrisControlRow {
         visible: Hotspot.managed
         plateRadius: root.rowRadius

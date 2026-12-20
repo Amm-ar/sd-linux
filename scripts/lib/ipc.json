@@ -3860,6 +3860,18 @@
      "values": []
     },
     {
+     "name": "suspend",
+     "args": [],
+     "description": "Sleep after being idle, unless the hotspot is sharing",
+     "values": []
+    },
+    {
+     "name": "active",
+     "args": [],
+     "description": "Someone is back: forget a sleep the hotspot held off",
+     "values": []
+    },
+    {
      "name": "status",
      "args": [],
      "description": "\"shown\" or \"hidden\"",

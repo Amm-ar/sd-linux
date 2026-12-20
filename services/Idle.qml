@@ -109,7 +109,17 @@ Singleton {
         GlobalStates.restOpen = false
     }
 
+    // The hotspot holds sleep off while it shares; a sleep that came due meanwhile follows once it lets go.
+    property bool _suspendHeld: false
+    readonly property bool _held: Hotspot.holdsAwake
+    on_HeldChanged: if (!root._held && root._suspendHeld) root.suspendIdle()
+    function suspendIdle(): void {
+        root._suspendHeld = root._held
+        if (!root._held) Quickshell.execDetached([Directories.inir, "__power", "suspend"])
+    }
+
     function _restartSwayidle() {
+        root._suspendHeld = false
         _stopSwayidle()
         if (!inhibit) _startSwayidleDelayed.start()
     }
@@ -151,7 +161,8 @@ Singleton {
         }
 
         if (suspendTimeout > 0) {
-            cmd.push("timeout", suspendTimeout.toString(), `'${StringUtils.shellSingleQuoteEscape(Directories.inir)}' __power suspend`)
+            const inir = StringUtils.shellSingleQuoteEscape(root.launcherPath)
+            cmd.push("timeout", suspendTimeout.toString(), `'${inir}' rest suspend`, "resume", `'${inir}' rest active`)
         }
 
         if (lockBeforeSleep) {
@@ -205,6 +216,10 @@ Singleton {
         function hide(): void { root.hideRest() }
         /// Show or hide the rest screen
         function toggle(): void { if (GlobalStates.restOpen) root.hideRest(); else root.showRest() }
+        /// Sleep after being idle, unless the hotspot is sharing
+        function suspend(): void { root.suspendIdle() }
+        /// Someone is back: forget a sleep the hotspot held off
+        function active(): void { root._suspendHeld = false }
         /// "shown" or "hidden"
         function status(): string { return GlobalStates.restOpen ? "shown" : "hidden" }
     }
