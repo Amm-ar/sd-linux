@@ -3,7 +3,6 @@ WelcomeActionButton 1.0 WelcomeActionButton.qml
 WelcomeChoiceRow 1.0 WelcomeChoiceRow.qml
 WelcomeDesk 1.0 WelcomeDesk.qml
 WelcomeFeaturesPage 1.0 WelcomeFeaturesPage.qml
-WelcomeFill 1.0 WelcomeFill.qml
 WelcomeIntroPage 1.0 WelcomeIntroPage.qml
 WelcomeKey 1.0 WelcomeKey.qml
 WelcomeLayoutPage 1.0 WelcomeLayoutPage.qml

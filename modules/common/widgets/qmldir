@@ -9,20 +9,15 @@ AudioVisualizerLayer 1.0 AudioVisualizerLayer.qml
 Circle 1.0 Circle.qml
 CircularProgress 1.0 CircularProgress.qml
 CliphistImage 1.0 CliphistImage.qml
-CollapsibleSection 1.0 CollapsibleSection.qml
 CompositorFocusGrab 1.0 CompositorFocusGrab.qml
-ConfigSelectionArray 1.0 ConfigSelectionArray.qml
 ContextMenu 1.0 ContextMenu.qml
 DialogButton 1.0 DialogButton.qml
 DirectoryIcon 1.0 DirectoryIcon.qml
 DragEscape 1.0 DragEscape.qml
-DragManager 1.0 DragManager.qml
-EscalonadoShadow 1.0 EscalonadoShadow.qml
 FamilyPart 1.0 FamilyPart.qml
 FadeLoader 1.0 FadeLoader.qml
 Favicon 1.0 Favicon.qml
 FloatingActionButton 1.0 FloatingActionButton.qml
-FocusedScrollMouseArea 1.0 FocusedScrollMouseArea.qml
 LightForm 1.0 ../glyph/LightForm.qml
 LitGlyph 1.0 ../glyph/LitGlyph.qml
 LiquidGlass 1.0 LiquidGlass.qml
@@ -39,42 +34,30 @@ KeyboardKey 1.0 KeyboardKey.qml
 LiveLayer 1.0 LiveLayer.qml
 MascotAnimation 1.0 MascotAnimation.qml
 MascotImage 1.0 MascotImage.qml
-MascotCollection 1.0 MascotCollection.qml
-MascotPoseGallery 1.0 MascotPoseGallery.qml
 InirMark 1.0 InirMark.qml
 MaterialCookie 1.0 MaterialCookie.qml
 CookieFace 1.0 CookieFace.qml
 CookiePlate 1.0 CookiePlate.qml
 MaterialLoadingIndicator 1.0 MaterialLoadingIndicator.qml
 MediaArtworkResolver 1.0 MediaArtworkResolver.qml
-SoundPicker 1.0 SoundPicker.qml
 singleton MediaArtwork 1.0 MediaArtwork.qml
 MediaCrossSlideImage 1.0 MediaCrossSlideImage.qml
-MaterialPlaceholderMessage 1.0 MaterialPlaceholderMessage.qml
 MaterialShape 1.0 MaterialShape.qml
 MaterialShapeWrappedMaterialSymbol 1.0 MaterialShapeWrappedMaterialSymbol.qml
 MaterialSymbol 1.0 MaterialSymbol.qml
 MaterialTextField 1.0 MaterialTextField.qml
-MenuButton 1.0 MenuButton.qml
 NavigationRailButton 1.0 NavigationRailButton.qml
 NavigationRailExpandButton 1.0 NavigationRailExpandButton.qml
 NavigationRail 1.0 NavigationRail.qml
 NavigationRailTabArray 1.0 NavigationRailTabArray.qml
-NotificationActionButton 1.0 NotificationActionButton.qml
 NotificationAppIcon 1.0 NotificationAppIcon.qml
-NotificationGroupExpandButton 1.0 NotificationGroupExpandButton.qml
-NotificationGroup 1.0 NotificationGroup.qml
-NotificationItem 1.0 NotificationItem.qml
 OrganicAudioBlob 1.0 OrganicAudioBlob.qml
-NotificationListView 1.0 NotificationListView.qml
 PagePlaceholder 1.0 PagePlaceholder.qml
 PosterShade 1.0 PosterShade.qml
-PaletteFade 1.0 PaletteFade.qml
 PanelSurface 1.0 PanelSurface.qml
 EditorialRule 1.0 EditorialRule.qml
 EditorialPaperStack 1.0 EditorialPaperStack.qml
 PointingHandInteraction 1.0 PointingHandInteraction.qml
-PointingHandLinkHover 1.0 PointingHandLinkHover.qml
 PopupToolTip 1.0 PopupToolTip.qml
 ResourceUsageMonitor 1.0 ResourceUsageMonitor.qml
 RicelinSurface 1.0 RicelinSurface.qml
@@ -83,23 +66,17 @@ RegaliaControlFace 1.0 RegaliaControlFace.qml
 RegaliaPlate 1.0 RegaliaPlate.qml
 RippleButton 1.0 RippleButton.qml
 RippleButtonWithIcon 1.0 RippleButtonWithIcon.qml
-RoundCorner 1.0 RoundCorner.qml
 ScrollEdgeFade 1.0 ScrollEdgeFade.qml
 SecondaryTabBar 1.0 SecondaryTabBar.qml
 SecondaryTabButton 1.0 SecondaryTabButton.qml
 SelectionGroupButton 1.0 SelectionGroupButton.qml
-ShellEditDropTarget 1.0 ShellEditDropTarget.qml
-ShellEditEdgeTargets 1.0 ShellEditEdgeTargets.qml
-ShellLayoutEditorWindow 1.0 ShellLayoutEditorWindow.qml
 ShellEditSizeBadge 1.0 ShellEditSizeBadge.qml
-ShellEditSurfaceFrame 1.0 ShellEditSurfaceFrame.qml
 ShellDesaturationEffect 1.0 ShellDesaturationEffect.qml
 singleton SettingsMaterialPreset 1.0 SettingsMaterialPreset.qml
 singleton SettingsSearchRegistry 1.0 SettingsSearchRegistry.qml
 singleton ToolTipWarmth 1.0 ToolTipWarmth.qml
 SineCookie 1.0 SineCookie.qml
 SmartAppIcon 1.0 SmartAppIcon.qml
-StyledBlurEffect 1.0 StyledBlurEffect.qml
 StyledDropShadow 1.0 StyledDropShadow.qml
 StyledFlickable 1.0 StyledFlickable.qml
 StyledImage 1.0 StyledImage.qml
@@ -110,7 +87,6 @@ StyledProgressBar 1.0 StyledProgressBar.qml
 StyledRectangularShadow 1.0 StyledRectangularShadow.qml
 StyledScrollBar 1.0 StyledScrollBar.qml
 StyledSlider 1.0 StyledSlider.qml
-StyledSpinBox 1.0 StyledSpinBox.qml
 StyledSwitch 1.0 StyledSwitch.qml
 StyledTextArea 1.0 StyledTextArea.qml
 StyledTextChange 1.0 StyledTextChange.qml
@@ -133,10 +109,8 @@ WindowDialogButtonRow 1.0 WindowDialogButtonRow.qml
 WindowDialogParagraph 1.0 WindowDialogParagraph.qml
 WindowDialog 1.0 WindowDialog.qml
 WindowDialogTitle 1.0 WindowDialogTitle.qml
-WindowRuleSketch 1.0 WindowRuleSketch.qml
 GlyphArt 1.0 ../glyph/GlyphArt.qml
 GlyphAtlas 1.0 ../glyph/GlyphAtlas.qml
-GlyphLookGrid 1.0 ../glyph/GlyphLookGrid.qml
 GlyphWord 1.0 ../glyph/GlyphWord.qml
 WallpaperGlyphs 1.0 ../glyph/WallpaperGlyphs.qml
 WallpaperCrossfader 1.0 WallpaperCrossfader.qml
@@ -158,7 +132,6 @@ ZzzTechFrame 1.0 ZzzTechFrame.qml
 OrganicAudioMotion 1.0 OrganicAudioMotion.qml
 OrganicScreenEdge 1.0 OrganicScreenEdge.qml
 singleton OrganicIdleClock 1.0 OrganicIdleClock.qml
-NotificationStatusButton 1.0 NotificationStatusButton.qml
 SettingDefault 1.0 SettingDefault.qml
 SettingResetMark 1.0 SettingResetMark.qml
 SettingsNativeDialogGuard 1.0 SettingsNativeDialogGuard.qml
@@ -169,7 +142,6 @@ WheelIntent 1.0 WheelIntent.qml
 LiveWindowCropView 1.0 LiveWindowCropView.qml
 LiveWindowViewer 1.0 LiveWindowViewer.qml
 TextCursor 1.0 TextCursor.qml
-OptionalMaterialSymbol 1.0 OptionalMaterialSymbol.qml
 FilePickerDialog 1.0 FilePickerDialog.qml
 FilePickerSheet 1.0 FilePickerSheet.qml
 ShellSheet 1.0 ShellSheet.qml
@@ -179,6 +151,3 @@ ColorPickerDialog 1.0 ColorPickerDialog.qml
 ColorPickerSheet 1.0 ColorPickerSheet.qml
 ScreenColorPicker 1.0 ScreenColorPicker.qml
 SurfaceBlurRegion 1.0 SurfaceBlurRegion.qml
-SurfaceBlurRegions 1.0 SurfaceBlurRegions.qml
-CornerBlurRegion 1.0 CornerBlurRegion.qml
-WallpaperContourMaterial 1.0 WallpaperContourMaterial.qml

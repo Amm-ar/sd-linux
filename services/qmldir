@@ -1,8 +1,6 @@
 module qs.services
 singleton AwwwBackend 1.0 AwwwBackend.qml
 singleton Plugins 1.0 Plugins.qml
-singleton Ai 1.0 Ai.qml
-singleton AppCatalog 1.0 AppCatalog.qml
 singleton AppLauncher 1.0 AppLauncher.qml
 singleton AppSearch 1.0 AppSearch.qml
 singleton Audio 1.0 Audio.qml
@@ -51,7 +49,6 @@ singleton MaterialThemeLoader 1.0 MaterialThemeLoader.qml
 singleton MemoryPressureService 1.0 MemoryPressureService.qml
 singleton MinimizedWindows 1.0 MinimizedWindows.qml
 singleton MascotChaos 1.0 MascotChaos.qml
-singleton MascotMood 1.0 MascotMood.qml
 singleton MprisController 1.0 MprisController.qml
 singleton Network 1.0 Network.qml
 singleton NetworkProfiles 1.0 NetworkProfiles.qml
