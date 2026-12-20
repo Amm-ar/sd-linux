@@ -2095,6 +2095,7 @@
             "satelliteGap": 6,
             "clockScale": 100,
             "windowButtons": true,
+            "windowButtonsOn": "window",
             "batteryTime": true,
             "clockAccent": "highlight",
             "padding": 100,

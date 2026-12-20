@@ -1,0 +1,4 @@
+module qs.modules.iris.windows
+singleton IrisWindowSpot 1.0 IrisWindowSpot.qml
+IrisWindowButton 1.0 IrisWindowButton.qml
+IrisWindowTab 1.0 IrisWindowTab.qml
