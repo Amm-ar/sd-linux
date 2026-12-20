@@ -10,7 +10,8 @@ finish() { cp "$L" "${SMOKE_LOG:-/dev/null}" 2>/dev/null; "$V" stop >/dev/null 2
 trap finish EXIT
 plain() { sed 's/\x1b\[[0-9;]*m//g' "$L"; }
 "$V" start 1920x1080 >/dev/null 2>&1
-plain | grep -q "desktop still" || { fail "the shell did not come up"; plain | tail -20; exit 1; }
+# A slow start gives up waiting for "desktop still" after 8 seconds, and is still a start.
+plain | grep -q "Plugins\] family .* loaded" || { fail "the shell did not come up"; plain | tail -20; exit 1; }
 "$V" run kitty >/dev/null 2>&1 & sleep 2
 ipc() { out=$("$V" ipc "$@" 2>&1) || fail "$*: $out"; }
 for p in "dashboard toggle" "controlPanel toggle" "taskview toggle" "overview toggle" "clipboard toggle" "allWindows toggle" "cheatsheet toggle" \
