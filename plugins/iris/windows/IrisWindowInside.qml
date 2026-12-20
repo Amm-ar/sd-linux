@@ -62,8 +62,8 @@ Variants {
         anchors { top: true; left: true }
         implicitWidth: win.all ? Math.ceil(row.implicitWidth) : 26
         implicitHeight: 26
-        margins.left: !win.shown ? 0 : Math.round(win.cornerX) - (win.all ? win.implicitWidth + 8 : win.shown.at.right + 13)
-        margins.top: !win.shown ? 0 : Math.round(win.cornerY) + (win.all ? 4 : win.shown.at.top - 13)
+        margins.left: !win.shown ? 0 : Math.round(win.cornerX) - (win.all ? win.implicitWidth + win.shown.at.right : win.shown.at.right + 13)
+        margins.top: !win.shown ? 0 : Math.round(win.cornerY) + (win.all ? win.shown.at.top : win.shown.at.top - 13)
         mask: Region { item: win.out ? row : nothing }
         Item { id: nothing; width: 0; height: 0 }
 

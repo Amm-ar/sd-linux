@@ -11,7 +11,7 @@ import qs.modules.iris.frame
 
 // Where the current window stands on a screen, for the buttons on its edge. Niri tells a tiled window's size and column
 // but not how far the workspace is scrolled, so a place is given only where there is one answer: a column alone, one as
-// wide as the screen, the first or last of a full row, and any of these while it is resized. Anywhere else it is null
+// wide as the screen, or the first or last of a full row. From there its scrolling is followed. Before that it is null
 // and the bar keeps the buttons.
 Singleton {
     id: root
@@ -29,6 +29,8 @@ Singleton {
         { app: /^org\.gnome\.(Evince|seahorse|Evolution|Papers)/, right: 103, top: 23 },
         { app: /^org\.gnome\./, right: 97, top: 23 }
     ]
+    // Apps with an empty stretch in their title bar, used when they fill the screen: beside what they keep in the corner.
+    readonly property var roomy: [{ app: /opencode/i, right: 50, top: 9 }]
     function ownOf(appId: string): var { return root.own.find(entry => entry.app.test(appId)) ?? null }
     property bool plain: false // no struts and no centring that would move a column elsewhere
     // "own", "inside" (kitty's margin) or "tab" (above the window).
@@ -55,6 +57,50 @@ Singleton {
         const ws = (NiriService.allWorkspaces ?? []).find(w => w.output === output && w.is_active)
         return ws ? (NiriService.windows ?? []).find(w => w.id === ws.active_window_id && w.workspace_id === ws.id) ?? null : null
     }
+    // Niri's own rules for how far a row is scrolled (scrolling.rs, compute_new_view_offset): the view stays with the
+    // current column as others change around it, and moves only as far as showing a newly current one takes. Followed
+    // from a moment when there is one answer. Returns where the current column stands, or null.
+    function _follow(win: var, index: int, columns: var, members: var, room: real): var {
+        const lefts = []
+        columns.reduce((x, width, i) => { lefts[i] = x; return x + width + root.gaps }, 0)
+        const indexOf = id => members.findIndex(list => list.includes(id))
+        const mine = columns[index], left = lefts[index]
+        const before = root._rows[win.workspace_id]
+        const pad = Math.max(0, Math.min(root.gaps, (room - mine) / 2))
+        const atLeft = left - pad, atRight = left + mine + pad - room
+        let view = null, opened = before?.opened ?? null
+        if (columns.length === 1) {
+            view = -(room - mine) / 2
+            opened = null
+        } else if (before) {
+            const was = indexOf(before.id)
+            if (before.id !== win.id && was < 0 && opened?.id === before.id && opened.from === win.id) {
+                view = left + opened.offset // closed right after it opened: back as it was
+                opened = null
+            } else {
+                // The column that was current keeps its place; carried along the row, the view does.
+                const moved = before.id === win.id && before.count === columns.length && was !== before.index
+                // Stacked onto a neighbour or taken off a stack, the one it joined or left is what stays put.
+                const stayed = before.id === win.id && before.count !== columns.length
+                    ? (before.members[before.index] ?? []).concat(members[index]).find(id => id !== win.id && indexOf(id) >= 0
+                        && before.members.some(list => list.includes(id))) : undefined
+                let from = stayed !== undefined ? lefts[indexOf(stayed)] - before.lefts[before.members.findIndex(list => list.includes(stayed))] + before.view
+                    : moved ? before.view : was >= 0 ? lefts[was] + before.offset : before.view
+                if (before.id !== win.id) opened = before.count < columns.length && was >= 0 ? { id: win.id, from: before.id, offset: before.offset } : null
+                view = from <= atLeft + 0.5 && from >= atRight - 0.5 ? from
+                    : Math.abs(from - atLeft) <= Math.abs(from - atRight) ? atLeft : atRight
+            }
+        } else if (atRight >= atLeft - 1 || index === 0 && lefts[columns.length - 1] + columns[columns.length - 1] + root.gaps * 2 >= room - 1) {
+            view = atLeft
+        } else if (index === columns.length - 1 && left + mine + root.gaps * 2 >= room - 1) {
+            view = atRight
+        }
+        if (view === null) return null
+        root._rows[win.workspace_id] = { id: win.id, index: index, count: columns.length, view: view, offset: view - left, opened: opened,
+            members: members, lefts: lefts, widths: columns.map(w => Math.round(w)) }
+        memory.keep()
+        return left - view
+    }
     function _place(output: string, width: real, height: real): var {
         const win = root._currentOn(output)
         const at = win?.layout?.pos_in_scrolling_layout
@@ -67,29 +113,14 @@ Singleton {
             columns[i] = Math.max(columns[i] ?? 0, tile.layout.tile_size[0])
             members[i] = (members[i] ?? []).concat(tile.id).sort()
         }
-        const mine = columns[at[0] - 1], row = columns.reduce((sum, width) => sum + width + root.gaps, root.gaps)
-        const order = JSON.stringify([members, at[0]])
-        const before = root._rows[win.workspace_id]
-        const right = room - root.gaps - mine
-        let x = null, loose = before?.loose ?? false // the row ends short of the edge, so its last column may too
-        if (columns.length === 1 || mine >= room - 2 * root.gaps - 1) {
-            x = (room - mine) / 2
-            loose = false
-        } else if (before && before.order === order && before.x !== null && before.count > 1) {
-            // Only its width changed: its left edge stays unless it would leave the screen.
-            x = before.x >= root.gaps - 1 && before.x <= right + 1 ? before.x : before.x < root.gaps ? root.gaps : right
-            loose = at[0] === columns.length && x < right - 1
-        } else if (row >= room - 1 && at[0] === 1) {
-            x = root.gaps
-            loose = false
-        } else if (row >= room - 1 && at[0] === columns.length && !loose) {
-            x = right
-        }
-        root._rows[win.workspace_id] = { order: order, x: x, loose: loose, count: columns.length }
+        const mine = columns[at[0] - 1]
+        const x = root._follow(win, at[0] - 1, columns, members, room)
         if (x === null) return null
         const own = root.ownOf(String(win.app_id ?? ""))
-        const mode = own ? "own" : win.app_id === "kitty" && root.terminalRoom ? "inside" : "tab"
         const filled = mine > room - 2 * 18
+        const roomy = win.app_id === "kitty" && root.terminalRoom ? { right: 8, top: 4 }
+            : filled ? root.roomy.find(entry => entry.app.test(String(win.app_id ?? ""))) : null
+        const mode = own ? "own" : roomy ? "inside" : "tab"
         // Filling the screen there is no gap for a tab, and full screen shows the app alone.
         const open = height - IrisFrame.reserve("top", GlobalStates.barOpen, output) - IrisFrame.reserve("bottom", GlobalStates.barOpen, output)
         if (mode === "tab" && (filled || root.gaps < 18) || win.layout.tile_size[1] > open + 1) return null
@@ -104,9 +135,38 @@ Singleton {
             return w.is_floating && w.workspace_id === win.workspace_id && pos && size
                 && pos[0] < corner.x + corner.width && pos[0] + size[0] > corner.x && pos[1] < corner.y + corner.height && pos[1] + size[1] > corner.y
         })) return null
-        return { id: win.id, appId: String(win.app_id ?? ""), mode: mode, at: own ? { right: own.right, top: own.top } : null, x: Math.round(x), y: Math.round(y), width: Math.round(mine) }
+        return { id: win.id, appId: String(win.app_id ?? ""), mode: mode, at: own ? { right: own.right, top: own.top } : roomy ? { right: roomy.right, top: roomy.top } : null, x: Math.round(x), y: Math.round(y), width: Math.round(mine) }
     }
+    // Kept for the session, so a restarted shell still knows. What changed meanwhile is not followed: that row starts anew.
+    FileView {
+        id: memory
+        property bool loaded: false
+        path: `${Quickshell.env("XDG_RUNTIME_DIR")}/inir-window-rows.json`
+        blockLoading: true
+        printErrors: false
+        function keep(): void { if (memory.loaded) keeper.restart() }
+        function recall(): void {
+            if (memory.loaded || !NiriService.modelReady) return
+            let kept = {}
+            try { kept = JSON.parse(memory.text() || "{}") } catch (error) {}
+            for (const ws of NiriService.allWorkspaces ?? []) {
+                const row = kept[ws.id]
+                if (!row || row.id !== ws.active_window_id) continue
+                const widths = []
+                for (const w of NiriService.windows ?? []) {
+                    const at = w.layout?.pos_in_scrolling_layout
+                    if (w.workspace_id === ws.id && !w.is_floating && at) widths[at[0] - 1] = Math.round(Math.max(widths[at[0] - 1] ?? 0, w.layout.tile_size[0]))
+                }
+                if (JSON.stringify(widths) === JSON.stringify(row.widths)) root._rows[ws.id] = row
+            }
+            memory.loaded = true
+        }
+    }
+    Timer { id: keeper; interval: 500; onTriggered: memory.setText(JSON.stringify(root._rows)) }
+
     function _read(): void {
+        memory.recall()
+        if (!memory.loaded) return
         const next = {}
         if (root.wanted && root.plain)
             for (const screen of Quickshell.screens) next[screen.name] = root._place(screen.name, screen.width, screen.height)
