@@ -67,6 +67,7 @@ CompositorJay 1.0 CompositorJay.qml
 singleton PowerProfilePersistence 1.0 PowerProfilePersistence.qml
 singleton PowerSaver 1.0 PowerSaver.qml
 singleton Thermals 1.0 Thermals.qml
+singleton CleaningMode 1.0 CleaningMode.qml
 singleton LastGood 1.0 LastGood.qml
 singleton TouchGestures 1.0 TouchGestures.qml
 singleton Hotspot 1.0 Hotspot.qml

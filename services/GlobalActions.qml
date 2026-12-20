@@ -201,6 +201,15 @@ Singleton {
             execute: () => { Notifications.toggleSilent() }
         },
         {
+            id: "cleaning-mode",
+            name: Translation.tr("Cleaning mode"),
+            description: Translation.tr("Keyboard, touchpad and touchscreen off for two minutes"),
+            category: "system",
+            icon: "cleaning_services",
+            keywords: ["clean", "wipe", "keyboard", "touchscreen", "touchpad", "lenovo"],
+            execute: () => CleaningMode.start()
+        },
+        {
             id: "lock-screen",
             name: Translation.tr("Lock Screen"),
             description: Translation.tr("Lock the screen"),

@@ -785,6 +785,33 @@
    ]
   },
   {
+   "name": "clean",
+   "family": "shared",
+   "description": "Cleaning mode: keyboard, touchpad and touchscreen do nothing for two minutes. Holding both Ctrl keys for three seconds ends it sooner.",
+   "notes": "```kdl\nMod+Alt+C { spawn \"inir\" \"clean\" \"start\"; }\n```",
+   "example": "Mod+Alt+C { spawn \"inir\" \"clean\" \"start\"; }",
+   "functions": [
+    {
+     "name": "start",
+     "args": [],
+     "description": "Start it",
+     "values": []
+    },
+    {
+     "name": "stop",
+     "args": [],
+     "description": "End it",
+     "values": []
+    },
+    {
+     "name": "status",
+     "args": [],
+     "description": "Print the seconds left, or `off`",
+     "values": []
+    }
+   ]
+  },
+  {
    "name": "clipboard",
    "family": "shared",
    "description": "Clipboard history panel. Because Ctrl+V only remembers one thing, and that's not enough for power users.",

@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Holds every keyboard, pointer and touchscreen for a while, so the laptop can be wiped. For services/CleaningMode.qml.
+
+inir-clean [SECONDS] [DEVICE…]    default 120 seconds, every input device but the power button and the lid
+
+Prints "on" once nothing gets through, "hold N" while both Ctrl keys are down (three seconds of it end it), and leaves.
+The devices are let go when this ends, however it ends.
+"""
+import fcntl
+import glob
+import os
+import select
+import struct
+import sys
+import time
+
+EVENT = struct.Struct("llHHi")
+EV_KEY, LEFT_CTRL, RIGHT_CTRL = 1, 29, 97
+GRAB = 0x40044590
+KEEP = ("power button", "sleep button", "lid switch")
+HOLD = 3
+
+
+def bits(device, request, size=96):
+    data = bytearray(size)
+    fcntl.ioctl(device, 0x80004500 | size << 16 | request, data)
+    return int.from_bytes(data, "little")
+
+
+def name(device):
+    data = bytearray(256)
+    fcntl.ioctl(device, 0x80004506 | 256 << 16, data)
+    return data.split(b"\0")[0].decode(errors="replace")
+
+
+def held(devices):
+    down = 0
+    for device in devices:
+        try:
+            down |= bits(device, 0x18)  # EVIOCGKEY
+        except OSError:
+            pass
+    return down
+
+
+def main():
+    seconds = int(sys.argv[1]) if len(sys.argv) > 1 else 120
+    if not 1 <= seconds <= 600:
+        sys.exit("between 1 and 600 seconds")
+    devices = []
+    for path in sys.argv[2:] or sorted(glob.glob("/dev/input/event*")):
+        try:
+            device = os.open(path, os.O_RDONLY | os.O_NONBLOCK)
+        except OSError:
+            continue
+        if not bits(device, 0x20 + EV_KEY) or name(device).lower() in KEEP:  # nothing to press on it
+            os.close(device)
+        else:
+            devices.append(device)
+    if not devices:
+        sys.exit("no input device can be read")
+    # A key held while its device is taken would stay down for the compositor, which never hears it go up.
+    wait = time.monotonic() + 5
+    while held(devices) and time.monotonic() < wait:
+        time.sleep(0.05)
+    if held(devices):
+        sys.exit("a key or a finger is still down")
+    taken = []
+    for device in devices:
+        try:
+            fcntl.ioctl(device, GRAB, 1)
+            taken.append(device)
+        except OSError as error:
+            print("missed", name(device), error.strerror, file=sys.stderr)
+    if not taken:
+        sys.exit("no input device could be held")
+    print("on", flush=True)
+    poll = select.poll()
+    for device in taken:
+        poll.register(device, select.POLLIN)
+    poll.register(sys.stdout.fileno(), select.POLLERR)  # the shell is gone
+    end, since, said = time.monotonic() + seconds, None, 0
+    down = set()
+    while (now := time.monotonic()) < end:
+        for fd, what in poll.poll(100):
+            if fd == sys.stdout.fileno():
+                return
+            try:
+                data = os.read(fd, EVENT.size * 64)
+            except BlockingIOError:
+                continue
+            except OSError:  # unplugged
+                poll.unregister(fd)
+                continue
+            for _, _, kind, code, value in EVENT.iter_unpack(data):
+                if kind == EV_KEY:
+                    (down.add if value else down.discard)((fd, code))
+        # Only those two: a cloth presses its neighbours as well.
+        both = {code for _, code in down} == {LEFT_CTRL, RIGHT_CTRL}
+        since = (since or now) if both else None
+        left = 0 if since is None else HOLD - int(now - since)
+        if left != said:
+            said = left
+            print("hold", max(0, left), flush=True)
+        if since is not None and now - since >= HOLD:
+            break
+    # Let go with keys up, for the same reason.
+    wait = time.monotonic() + 5
+    while held(taken) and time.monotonic() < wait:
+        time.sleep(0.05)
+
+
+try:
+    main()
+except (KeyboardInterrupt, BrokenPipeError):
+    pass

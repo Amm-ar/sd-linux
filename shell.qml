@@ -77,6 +77,7 @@ ShellRoot {
     property var _windowOpacityService
     property var _touchGesturesService
     property var _lastGoodService
+    property var _cleaningService
     property var _niriAnimationPresetsService
     property var _calendarSyncService
     property var _todoService
@@ -105,6 +106,7 @@ ShellRoot {
         root._windowOpacityService = WindowOpacity
         root._touchGesturesService = TouchGestures
         root._lastGoodService = LastGood
+        root._cleaningService = CleaningMode
         root._niriAnimationPresetsService = NiriAnimationPresets
         if (!Plugins.flag(Plugins.active, "lazyServices")) {
             root._calendarSyncService = CalendarSync
@@ -1274,6 +1276,8 @@ ShellRoot {
             }
         }
     }
+
+    LazyLoader { active: CleaningMode.active; source: "modules/shared/cleaning/CleaningScreen.qml" }
 
     // Close confirmation dialog (always loaded, handles IPC)
     LazyLoader { active: Config.ready; source: "modules/shared/closeConfirm/CloseConfirm.qml" }

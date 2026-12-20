@@ -25,6 +25,9 @@ for key in edgeTop edgeTop edgeRight edgeRight edgeBottom edgeBottom pinch4 pinc
 pages=$(sed -n '/readonly property var sections: \[/,/^    \]/s/^ *{ id: "\([a-zA-Z]*\)".*/\1/p' "$here/../plugins/iris/settings/IrisOptions.qml")
 for page in $pages hub; do [ "$page" = hub ] && ipc settingsNav open hub || ipc settingsNav open "iris/$page"; sleep 0.6; [ -z "${SHOTS:-}" ] || "$V" shot "$SHOTS/$page.png"; done
 ipc settings toggle
+ipc battery simulate "77 discharging"; ipc iris tap battery; sleep 1; ipc battery-care toggle; sleep 1; ipc battery-care toggle
+ipc clean start; sleep 1.5; [ "$("$V" ipc clean status)" != off ] || fail "cleaning mode did not start"; [ -z "${SHOTS:-}" ] || "$V" shot "$SHOTS/clean.png"
+ipc clean stop; sleep 0.5; [ "$("$V" ipc clean status)" = off ] || fail "cleaning mode did not end"
 ipc lock activate; sleep 1.5
 kill -0 "$(cat "$SD_VIRTUAL/shell.pid")" 2>/dev/null || fail "the shell ended"
 # Nothing inside can give these: no power service, sound server or internet is expected there.

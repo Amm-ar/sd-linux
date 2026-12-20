@@ -83,6 +83,8 @@ M
     # Touch comes from a file, never from the real touchscreen: a line (edgeRight, pinch3) in ~/.touch.
     touch "$H/.touch"; P=$H/.config/quickshell/inir/scripts/touch/inir-gestures
     rm -f "$P"; printf '#!/bin/sh\nexec tail -n0 -f "$HOME/.touch"\n' > "$P"; chmod +x "$P"
+    # The real one would hold the real keyboard.
+    P=$H/.config/quickshell/inir/scripts/inir-clean; rm -f "$P"; printf '#!/bin/sh\necho on\nexec sleep "$1"\n' > "$P"; chmod +x "$P"
     rsync -a --delete "$REPO/plugins/" "$H/.local/share/inir/plugins/" # only the repo's
     find "$H/.config/quickshell/inir/modules" -maxdepth 1 -type l | while read -r l; do # plugin links point at the copies
         id=$(basename "$l"); if [ -d "$H/.local/share/inir/plugins/$id" ]; then ln -sfn "$H/.local/share/inir/plugins/$id" "$l"; else rm -f "$l"; fi; done

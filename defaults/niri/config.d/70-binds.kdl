@@ -48,6 +48,9 @@ binds {
     // Lock the screen
     Mod+Alt+L allow-when-locked=true { spawn "inir" "lock" "activate"; }
 
+    // Cleaning mode: keyboard, touchpad and touchscreen off for two minutes
+    Mod+Alt+C { spawn "inir" "clean" "start"; }
+
     // Refocus the lock screen, if input stops working after suspend
     Mod+Ctrl+Shift+L allow-when-locked=true { spawn "inir" "lock" "focus"; }
 
