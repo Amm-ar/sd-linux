@@ -6,6 +6,7 @@ import qs.modules.common
 import qs.modules.iris.background
 import qs.modules.iris.bar
 import qs.modules.iris.frame
+import qs.modules.iris.windows
 import qs.modules.iris.style
 
 Item {
@@ -31,6 +32,12 @@ Item {
     LazyLoader {
         active: Config.ready && IrisGate.official
         component: IrisReservations {}
+    }
+
+    // Before the bar: niri draws what was mapped later above it.
+    LazyLoader {
+        active: Config.ready && IrisGate.official && IrisWindowSpot.wanted
+        component: IrisWindowInside {}
     }
 
     CriticalPanelLoader {

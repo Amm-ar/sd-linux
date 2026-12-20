@@ -1021,7 +1021,8 @@ Item {
             readonly property real iconSize: Math.round(18 * zones.d)
             readonly property real pad: Math.round(8 * zones.d)
             readonly property bool buttons: !zones.vertical && CompositorService.isNiri && (Config.options?.iris?.bar?.windowButtons ?? true)
-                && IrisWindowSpot.on(zones.screenName) === null
+                && current.ours.length > 0
+            readonly property string ours: IrisWindowSpot.leftToBar(zones.screenName, String(current.window?.app_id ?? ""))
             readonly property real maxTitle: Math.round(Math.min(280 * zones.d, zones.length * (current.buttons ? 0.16 : 0.22)))
             implicitWidth: !current.window ? 0 : zones.vertical ? zones.pieceSize
                 : current.pad * 2 + current.iconSize + (label.text.length > 0 ? Math.round(8 * zones.d) + Math.min(current.maxTitle, label.implicitWidth) : 0)
@@ -1064,12 +1065,14 @@ Item {
                     onPressed: MinimizedWindows.minimize(current.window.id)
                 }
                 WindowButton {
+                    visible: current.ours === "all"
                     glyph: "crop_square"
                     name: Translation.tr("Maximize")
                     light: current.light
                     onPressed: NiriService.maximizeWindow(current.window.id)
                 }
                 WindowButton {
+                    visible: current.ours === "all"
                     glyph: "close"
                     name: Translation.tr("Close")
                     light: current.light

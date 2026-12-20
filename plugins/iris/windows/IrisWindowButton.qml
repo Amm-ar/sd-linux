@@ -7,6 +7,7 @@ Item {
     property string glyph: ""
     property string name: ""
     property bool danger: false
+    property bool bare: false // only a highlight, over a button the app draws
     signal pressed()
     implicitWidth: Math.round(28 * IrisStyle.density)
 
@@ -21,6 +22,7 @@ Item {
     }
     MaterialSymbol {
         anchors.centerIn: parent
+        visible: !button.bare
         text: button.glyph
         iconSize: Math.round(14 * IrisStyle.density)
         color: area.containsMouse ? (button.danger ? IrisStyle.danger : IrisStyle.text) : IrisStyle.textSecondary

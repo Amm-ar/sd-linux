@@ -307,7 +307,7 @@ JsonObject {
         property int satelliteGap: 6
         property int clockScale: 100 // resting clock and date size, %
         property bool windowButtons: true // minimize, maximize and close beside the current window's title
-        property string windowButtonsOn: "window" // "window" (a tab on its top edge, the bar where that has no room) or "bar"
+        property string windowButtonsOn: "window" // "window" (inside or on its top edge, the bar where neither has room) or "bar"
         property bool batteryTime: true // on battery, the bar's battery shows the time left beside its charge
         property string clockAccent: "highlight" // time separator and day number: "highlight", "accent", "wallpaper" or "plain"
         property int padding: 100 // room around the resting Island's content, %
