@@ -370,7 +370,6 @@ DEBIAN_TOOLKIT_PKGS=(
   upower
   wtype
   ydotool
-  lisgd
   python3-gi
   libqrencode4
   iw

@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""Touchscreen gestures, for services/TouchGestures.qml.
+
+inir-gestures DEVICE [short|medium|long] [quarter turns of the screen, 0-3]
+
+Prints one word as soon as a gesture is certain, and one at most until every finger is lifted:
+  swipeLeft swipeRight swipeUp swipeDown    three fingers or more, anywhere
+  edgeTopLeft edgeTop edgeTopRight          one finger in from an edge, the top one in thirds
+  edgeBottom edgeLeft edgeRight
+  pinch3 pinch4                             three fingers together, four or more
+Only reads the device: apps and the compositor still get every touch. All distances are in millimetres.
+"""
+import fcntl
+import math
+import os
+import select
+import struct
+import sys
+
+EVENT = struct.Struct("llHHi")
+EV_SYN, EV_ABS = 0, 3
+SYN_REPORT, SYN_DROPPED = 0, 3
+SLOT, X, Y, TRACKING = 0x2F, 0x35, 0x36, 0x39
+
+EDGE = 6          # how close to the edge a finger has to land
+EDGE_TIME = 0.8   # seconds an edge swipe may take: slower is a drag in an app
+WANDER = 5        # one finger going elsewhere this far first is not an edge swipe
+REACH = {"short": (12, 14), "medium": (20, 22), "long": (34, 36)}  # several fingers, one from an edge
+CLOSER = {"short": 0.8, "medium": 0.68, "long": 0.52}              # how much of the spread is left
+STRAIGHT = math.tan(math.radians(35))
+
+
+class Gesture:
+    """Fed the fingers of every frame, {id: (x, y)}; says a gesture's name once."""
+
+    def __init__(self, size, distance, say):
+        self.size, self.say = size, say
+        self.reach, self.edge_reach = REACH[distance]
+        self.closer = CLOSER[distance]
+        self.reset()
+
+    def reset(self):
+        self.first, self.last, self.most, self.done, self.edge = {}, {}, 0, False, ""
+
+    def frame(self, fingers, when):
+        if not fingers:
+            if self.most >= 3 and not self.done:
+                self.several(0.8)
+            self.reset()
+            return
+        if self.done:
+            return
+        if len(fingers) > self.most:  # one more finger: measured from here
+            if not self.most:
+                self.edge, self.since = self.side(*next(iter(fingers.values()))), when
+            self.most = len(fingers)
+            self.first = dict(fingers)
+        elif self.most >= 3 and fingers.keys() != self.first.keys():
+            # One lifted, or two so close that the panel sees one: what was nearly there counts, the rest is over.
+            self.several(0.8)
+            self.done = True
+            return
+        elif fingers.keys() != self.first.keys():  # a tap with another finger: no gesture starts from here
+            self.done = len(fingers) < 2
+            self.first = dict(fingers)
+        self.last = dict(fingers)
+        if self.most >= 3:
+            self.several(1)
+        elif self.most == 1 and self.edge:
+            self.single(when)
+
+    def side(self, x, y):
+        wide, high = self.size
+        near = min((y, "edgeTop"), (high - y, "edgeBottom"), (x, "edgeLeft"), (wide - x, "edgeRight"))
+        if near[0] > EDGE:
+            return ""
+        if near[1] == "edgeTop":
+            return ("edgeTopLeft", "edgeTop", "edgeTopRight")[max(0, min(2, int(x * 3 / wide)))]
+        return near[1]
+
+    def finish(self, name):
+        self.done = True
+        self.say(name)
+
+    def single(self, when):
+        (x0, y0), (x, y) = next(iter(self.first.values())), next(iter(self.last.values()))
+        dx, dy = x - x0, y - y0
+        inward, aside = {"edgeBottom": (-dy, dx), "edgeLeft": (dx, dy), "edgeRight": (-dx, dy)}.get(self.edge, (dy, dx))
+        if when - self.since > EDGE_TIME or (abs(aside) > WANDER and abs(aside) > inward * STRAIGHT):
+            self.done = True
+        elif inward >= self.edge_reach:
+            self.finish(self.edge)
+
+    def several(self, enough):
+        """`enough`: how much of the way is asked for, less once the fingers are leaving."""
+        ids = [i for i in self.first if i in self.last]
+        if len(ids) < 3:
+            return
+        moves = [(self.last[i][0] - self.first[i][0], self.last[i][1] - self.first[i][1]) for i in ids]
+        dx, dy = (sum(axis) / len(moves) for axis in zip(*moves))
+        went = math.hypot(dx, dy)
+        wide, now = self.spread(self.first, ids), self.spread(self.last, ids)
+        if wide - now >= 6 * enough and now <= wide * (1 - (1 - self.closer) * enough) and went <= 2 * (wide - now):
+            self.finish("pinch3" if self.most == 3 else "pinch4")
+        elif went >= self.reach * enough and abs(now - wide) < went / 2 \
+                and all(mx * dx + my * dy > went * went / 3 for mx, my in moves):  # every finger goes along
+            if abs(dy) <= abs(dx) * STRAIGHT:
+                self.finish("swipeRight" if dx > 0 else "swipeLeft")
+            elif abs(dx) <= abs(dy) * STRAIGHT:
+                self.finish("swipeDown" if dy > 0 else "swipeUp")
+
+    @staticmethod
+    def spread(fingers, ids):
+        points = [fingers[i] for i in ids]
+        x, y = (sum(axis) / len(points) for axis in zip(*points))
+        return sum(math.hypot(px - x, py - y) for px, py in points) / len(points)
+
+
+class Screen:
+    """Follows the panel's slots (multi-touch protocol B)."""
+
+    def __init__(self, device):
+        self.device = device
+        self.axes = [self.axis(X, 3300), self.axis(Y, 1870)]
+        self.lost = False
+        self.resync()
+
+    def axis(self, code, otherwise):
+        """Lowest value, length, and units per millimetre; a panel that does not say is taken as 300 mm wide."""
+        data = bytearray(24)
+        try:
+            fcntl.ioctl(self.device, 0x80184540 + code, data)
+        except OSError:
+            return 0, otherwise, 11
+        _, low, high, _, _, resolution = struct.unpack("6i", data)
+        span = max(1, high - low)
+        return low, span, resolution or max(1, span / 300)
+
+    def size(self):
+        return tuple(span / unit for _, span, unit in self.axes)
+
+    def resync(self):
+        """What is on the panel now: at the start, and when events were lost."""
+        self.slot, self.ids, self.places = 0, {}, {}  # by slot: the finger, and where it is or last was
+        try:
+            data = bytearray(24)
+            fcntl.ioctl(self.device, 0x80184540 + SLOT, data)
+            _, _, last, _, _, _ = struct.unpack("6i", data)
+            self.slot = struct.unpack_from("i", data)[0]
+            table = {}
+            for code in (TRACKING, X, Y):
+                values = bytearray(struct.pack(f"I{last + 1}i", code, *[0] * (last + 1)))
+                fcntl.ioctl(self.device, 0x8000450A | len(values) << 16, values)  # EVIOCGMTSLOTS
+                table[code] = struct.unpack(f"I{last + 1}i", values)[1:]
+        except OSError:
+            return
+        for slot, finger in enumerate(table[TRACKING]):
+            self.places[slot] = [table[X][slot], table[Y][slot]]
+            if finger >= 0:
+                self.ids[slot] = finger
+
+    def feed(self, kind, code, value):
+        """True when a frame is complete."""
+        if kind == EV_SYN:
+            if code == SYN_DROPPED:
+                self.lost = True
+            elif code == SYN_REPORT:
+                if self.lost:
+                    self.lost = False
+                    self.resync()
+                return True
+        elif kind == EV_ABS and not self.lost:
+            if code == SLOT:
+                self.slot = value
+            elif code == TRACKING:
+                if value < 0:
+                    self.ids.pop(self.slot, None)
+                else:
+                    self.ids[self.slot] = value
+            elif code in (X, Y):  # only sent when it differs from the slot's last finger, so it is kept
+                self.places.setdefault(self.slot, [None, None])[code == Y] = value
+        return False
+
+    def fingers(self, turns):
+        (left, _, wide), (top, _, high) = self.axes
+        w, h = self.size()
+        out = {}
+        for slot, finger in self.ids.items():
+            x, y = self.places.get(slot, (None, None))
+            if x is None or y is None:
+                continue
+            x, y = (x - left) / wide, (y - top) / high
+            out[finger] = ((x, y), (h - y, x), (w - x, h - y), (y, w - x))[turns]  # as niri turns them
+        return out
+
+
+def main():
+    distance = sys.argv[2] if len(sys.argv) > 2 else "medium"
+    turns = int(sys.argv[3]) % 4 if len(sys.argv) > 3 else 0
+    if len(sys.argv) not in (2, 3, 4) or distance not in REACH:
+        sys.exit(__doc__)
+    device = os.open(sys.argv[1], os.O_RDONLY)
+    screen = Screen(device)
+    size = screen.size()
+    gesture = Gesture(size[::-1] if turns % 2 else size, distance, lambda name: print(name, flush=True))
+    if screen.ids:  # started under a finger
+        gesture.done, gesture.most = True, 1
+    poll = select.poll()
+    poll.register(device, select.POLLIN)
+    poll.register(sys.stdout.fileno(), select.POLLERR)  # the shell is gone
+    while True:
+        ready = dict(poll.poll())
+        if ready.get(sys.stdout.fileno()):
+            return
+        data = os.read(device, EVENT.size * 64)
+        if not data:
+            return
+        for seconds, micros, kind, code, value in EVENT.iter_unpack(data):
+            lost = screen.lost
+            if screen.feed(kind, code, value):
+                if lost:
+                    gesture.done = True
+                gesture.frame(screen.fingers(turns), seconds + micros / 1e6)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (KeyboardInterrupt, BrokenPipeError):
+        pass
