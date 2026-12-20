@@ -50,6 +50,8 @@ binds {
 
     // Cleaning mode: keyboard, touchpad and touchscreen off for two minutes
     Mod+Alt+C { spawn "inir" "clean" "start"; }
+    // Fn + right Shift on a ThinkPad, as in Lenovo Vantage
+    XF86Launch3 { spawn "inir" "clean" "start"; }
 
     // Refocus the lock screen, if input stops working after suspend
     Mod+Ctrl+Shift+L allow-when-locked=true { spawn "inir" "lock" "focus"; }
