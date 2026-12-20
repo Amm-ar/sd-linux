@@ -15,7 +15,6 @@ import qs.modules.shared.background.widgets
 import qs.modules.shared.lock
 import qs.modules.shared.overlay
 import qs.modules.iris.state
-import qs.modules.iris.windows
 import qs.modules.iris.frame
 
 Item {
@@ -133,10 +132,6 @@ Item {
         property Timer hold: Timer { id: edgeGlowHold; interval: 3300; onTriggered: edgeGlow.lit = false }
     }
 
-    LazyLoader {
-        active: IrisGate.official && GlobalStates.deferredPanelsReady && IrisWindowSpot.wanted
-        component: IrisWindowTab {}
-    }
     LazyLoader {
         active: IrisGate.official
         component: IrisSidebarEdge { side: "left" }

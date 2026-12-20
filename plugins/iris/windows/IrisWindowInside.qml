@@ -16,10 +16,7 @@ Variants {
         id: win
         required property var modelData
         readonly property string output: win.modelData?.name ?? ""
-        readonly property var spot: {
-            const spot = GlobalStates.screenLocked ? null : IrisWindowSpot.on(win.output)
-            return spot && spot.mode !== "tab" ? spot : null
-        }
+        readonly property var spot: GlobalStates.screenLocked ? null : IrisWindowSpot.on(win.output)
         readonly property string mark: win.spot ? [win.spot.id, win.spot.x, win.spot.y, win.spot.width].join(" ") : ""
         property var shown: null
         property bool out: false

@@ -29,11 +29,15 @@ Singleton {
         { app: /^org\.gnome\.(Evince|seahorse|Evolution|Papers)/, right: 103, top: 23 },
         { app: /^org\.gnome\./, right: 97, top: 23 }
     ]
-    // Apps with an empty stretch in their title bar, used when they fill the screen: beside what they keep in the corner.
-    readonly property var roomy: [{ app: /opencode/i, right: 50, top: 9 }]
+    // Apps with an empty stretch in their top row: beside what they keep in the corner. Narrow, some keep more there.
+    readonly property var roomy: [
+        { app: /opencode/i, right: 50, top: 9, below: 800, narrow: 72 },
+        { app: /qalculate-qt/i, right: 44, top: 8 },
+        { app: /^libreoffice/i, right: 44, top: 2, least: 760 } // its menus reach that far
+    ]
     function ownOf(appId: string): var { return root.own.find(entry => entry.app.test(appId)) ?? null }
     property bool plain: false // no struts and no centring that would move a column elsewhere
-    // "own", "inside" (kitty's margin) or "tab" (above the window).
+    // "own" or "inside" (an empty stretch of the app).
     property var places: ({}) // output: { id, appId, mode, at, x, y, width } inside the space the bar leaves free
     property var _rows: ({}) // workspace: how its row stood last time
 
@@ -119,23 +123,26 @@ Singleton {
         const own = root.ownOf(String(win.app_id ?? ""))
         const filled = mine > room - 2 * 18
         const roomy = win.app_id === "kitty" && root.terminalRoom ? { right: 8, top: 4 }
-            : filled ? root.roomy.find(entry => entry.app.test(String(win.app_id ?? ""))) : null
-        const mode = own ? "own" : roomy ? "inside" : "tab"
-        // Filling the screen there is no gap for a tab, and full screen shows the app alone.
+            : root.roomy.find(entry => entry.app.test(String(win.app_id ?? ""))) ?? null
+        // Over an app not known to have room they would cover something: the bar keeps them.
+        if (!own && (!roomy || mine < (roomy.least ?? 0))) return null
+        const mode = own ? "own" : "inside"
+        const right = own ? own.right : mine < (roomy.below ?? 0) ? roomy.narrow : roomy.right
+        // Full screen shows the app alone.
         const open = height - IrisFrame.reserve("top", GlobalStates.barOpen, output) - IrisFrame.reserve("bottom", GlobalStates.barOpen, output)
-        if (mode === "tab" && (filled || root.gaps < 18) || win.layout.tile_size[1] > open + 1) return null
+        if (win.layout.tile_size[1] > open + 1) return null
         let y = filled && win.layout.tile_size[1] > open - root.gaps ? 0 : root.gaps
         for (const tile of tiles)
             if (tile.layout.pos_in_scrolling_layout[0] === at[0] && tile.layout.pos_in_scrolling_layout[1] < at[1])
                 y += tile.layout.tile_size[1] + root.gaps
         // A window floating over that corner would have these drawn on it.
         const corner = { x: x + mine - 130, y: y - root.gaps, width: 130, height: root.gaps + 40 }
-        if (mode !== "tab" && (NiriService.windows ?? []).some(w => {
+        if ((NiriService.windows ?? []).some(w => {
             const pos = w.layout?.tile_pos_in_workspace_view, size = w.layout?.tile_size
             return w.is_floating && w.workspace_id === win.workspace_id && pos && size
                 && pos[0] < corner.x + corner.width && pos[0] + size[0] > corner.x && pos[1] < corner.y + corner.height && pos[1] + size[1] > corner.y
         })) return null
-        return { id: win.id, appId: String(win.app_id ?? ""), mode: mode, at: own ? { right: own.right, top: own.top } : roomy ? { right: roomy.right, top: roomy.top } : null, x: Math.round(x), y: Math.round(y), width: Math.round(mine) }
+        return { id: win.id, appId: String(win.app_id ?? ""), mode: mode, at: { right: right, top: (own ?? roomy).top }, x: Math.round(x), y: Math.round(y), width: Math.round(mine) }
     }
     // Kept for the session, so a restarted shell still knows. What changed meanwhile is not followed: that row starts anew.
     FileView {
