@@ -4054,7 +4054,7 @@
      "args": [
       "key"
      ],
-     "description": "Open a page by its name in the family's own Settings, for example `inir settingsNav open hub`",
+     "description": "Open a page by its name in the family's own Settings, with a place in it after a slash: `inir settingsNav open hub`, `inir settingsNav open iris/touch`",
      "values": []
     },
     {

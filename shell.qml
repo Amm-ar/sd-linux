@@ -76,6 +76,7 @@ ShellRoot {
     property var _hotspotService
     property var _windowOpacityService
     property var _touchGesturesService
+    property var _lastGoodService
     property var _niriAnimationPresetsService
     property var _calendarSyncService
     property var _todoService
@@ -103,6 +104,7 @@ ShellRoot {
         root._hotspotService = Hotspot
         root._windowOpacityService = WindowOpacity
         root._touchGesturesService = TouchGestures
+        root._lastGoodService = LastGood
         root._niriAnimationPresetsService = NiriAnimationPresets
         if (!Plugins.flag(Plugins.active, "lazyServices")) {
             root._calendarSyncService = CalendarSync
@@ -825,12 +827,14 @@ ShellRoot {
             GlobalStates.openSettingsPage(index, name)
         }
         // A page by its key ("hub", "themes"…) in the family's own Settings.
-        /// Open a page by its name in the family's own Settings, for example `inir settingsNav open hub`
+        /// Open a page by its name in the family's own Settings, with a place in it after a slash: `inir settingsNav
+        /// open hub`, `inir settingsNav open iris/touch`
         function open(key: string): string {
             const keys = GlobalStates.settingsPageKeys
-            if (keys.length > 0 && keys.indexOf(key) < 0)
-                return `no page ${key}`
-            GlobalStates.openSettingsAt(key, "")
+            const [page, ...place] = key.split("/")
+            if (keys.length > 0 && keys.indexOf(page) < 0)
+                return `no page ${page}`
+            GlobalStates.openSettingsAt(page, place.join("/"))
             return key
         }
         /// Open a Hub item in the active Settings host, including a separate Settings process.
@@ -1172,8 +1176,10 @@ ShellRoot {
                 const part = Qt.createComponent(url, Component.Asynchronous)
                 const settle = () => {
                     if (part.status === Component.Loading) return
-                    if (part.status === Component.Error)
+                    if (part.status === Component.Error) {
                         console.error(`[Plugins] family ${family.modelData} failed to load: ${part.errorString().trim()}`)
+                        LastGood.panelsFailed()
+                    }
                     done(part)
                     if (root._transitionInProgress) Qt.callLater(family.finishNow)
                 }

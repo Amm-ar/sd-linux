@@ -1,0 +1,7 @@
+[Unit]
+Description=Put back the last working version of the iNiR shell
+ConditionPathExists=%S/inir/last-good/rescue
+
+[Service]
+Type=oneshot
+ExecStart=%S/inir/last-good/rescue restore

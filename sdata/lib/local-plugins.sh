@@ -59,6 +59,7 @@ local_plugins_install() {
         ln -sfn -- "$dest/$id" "$link" || failed=1
     done < <(local_plugins_list)
     messages_entry_install || failed=1
+    rescue_install || failed=1
     return "$failed"
 }
 
@@ -67,4 +68,12 @@ messages_entry_install() {
     compgen -G "/sys/class/wwan/wwan*" >/dev/null || return 0
     install -Dm644 "$REPO_ROOT/assets/applications/inir-messages.desktop" \
         "${XDG_DATA_HOME:-$HOME/.local/share}/applications/inir-messages.desktop"
+}
+
+# What puts the last working version back when the shell can't start (scripts/inir-last-good).
+rescue_install() {
+    local units="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+    install -Dm644 "$REPO_ROOT/assets/systemd/inir-rescue.service" "$units/inir-rescue.service" &&
+        install -Dm644 "$REPO_ROOT/assets/systemd/inir-rescue.conf" "$units/inir.service.d/rescue.conf" || return 1
+    systemctl --user daemon-reload >/dev/null 2>&1 || true
 }

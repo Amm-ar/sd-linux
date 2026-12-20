@@ -1,0 +1,53 @@
+#!/bin/bash
+# Keeps a copy of the shell as it last ran well, and puts it back when the shell can't start.
+#   inir-last-good save [SECONDS]   the shell has run well for SECONDS (services/LastGood.qml)
+#   inir-last-good restore          run by inir-rescue.service
+#   inir-last-good status
+set -u
+data=${XDG_DATA_HOME:-$HOME/.local/share}/inir; live=${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/inir
+state=${XDG_STATE_HOME:-$HOME/.local/state}/inir; good=$state/last-good; aside=$state/set-aside; note=$state/restored
+opts=(-a --delete --exclude=__pycache__ --exclude=.git)
+[ ! -L "$live" ] || { echo "the shell runs from a checkout: nothing to keep"; exit 0; }
+mkdir -p "$state"; chmod 700 "$state"; exec 9>"$state/last-good.lock"; flock -w 30 9 || exit 1
+
+case "${1:-}" in
+save)
+    if [ -e "$note" ]; then
+        command -v notify-send >/dev/null && notify-send -a iNiR -i dialog-warning "The shell went back to its last working version" \
+            "The one that did not start is kept in $aside."
+        rm -f "$note"
+    fi
+    # Files that came in after the shell started have not been tried yet.
+    if [[ "${2:-}" =~ ^[0-9]+$ ]]; then
+        [ -z "$(find "$live" "$data/plugins" -name __pycache__ -prune -o -type f -newerct "$2 seconds ago" -print -quit)" ] || { echo "changed since the shell started: not kept"; exit 0; }
+    fi
+    rm -rf "$good.new"; mkdir -p "$good.new/plugins"
+    rsync "${opts[@]}" --link-dest="$good/shell" "$live/" "$good.new/shell/" && \
+        rsync "${opts[@]}" --link-dest="$good/plugins" "$data/plugins/" "$good.new/plugins/" && \
+        install -m 755 "$0" "$good.new/rescue" && [ -s "$good.new/shell/shell.qml" ] || { rm -rf "$good.new"; exit 1; }
+    rm -rf "$good.old"; [ ! -e "$good" ] || mv "$good" "$good.old"
+    mv "$good.new" "$good" && rm -rf "$good.old"
+    echo "kept" ;;
+restore)
+    [ -s "$good/shell/shell.qml" ] || { echo "no working version kept yet"; exit 1; }
+    # One crash, and systemd is starting it again.
+    [ "$(systemctl --user show inir -p ActiveState --value)" != activating ] || exit 0
+    # Stopped by hand too often, not broken: only start it again.
+    if [ "$(systemctl --user show inir -p ActiveState --value)" = failed ] && [[ "$(systemctl --user show inir -p ExecMainStatus --value)" =~ ^(0|15|143)$ ]]; then
+        systemctl --user reset-failed inir; systemctl --user start --no-block inir; exit 0
+    fi
+    if [ -z "$(rsync "${opts[@]}" -nc --out-format=%n "$good/shell/" "$live/")$(rsync "${opts[@]}" -nc --out-format=%n "$good/plugins/" "$data/plugins/")" ]; then
+        echo "the shell is already its last working version: the fault is elsewhere (inir logs)"; exit 1
+    fi
+    systemctl --user stop inir
+    rm -rf "$aside"; mkdir -p "$aside/plugins"
+    rsync "${opts[@]}" "$live/" "$aside/shell/" && rsync "${opts[@]}" "$data/plugins/" "$aside/plugins/" && \
+        rsync "${opts[@]}" -c "$good/plugins/" "$data/plugins/" && rsync "${opts[@]}" -c "$good/shell/" "$live/" || exit 1
+    date -Is > "$note"
+    systemctl --user reset-failed inir; systemctl --user start --no-block inir
+    echo "restored; the other version is in $aside" ;;
+status)
+    [ -e "$good/rescue" ] && echo "kept $(date -r "$good/rescue" '+%F %H:%M')" || echo "none kept yet"
+    [ ! -e "$aside/shell" ] || echo "one that did not start is in $aside" ;;
+*) sed -n 2,5p "$0"; exit 2 ;;
+esac
