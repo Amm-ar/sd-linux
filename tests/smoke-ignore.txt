@@ -1,0 +1,1 @@
+org\.freedesktop\.(UPower|login1|PolicyKit1)
