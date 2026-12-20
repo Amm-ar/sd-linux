@@ -224,6 +224,7 @@ if ! is_packaged_setup; then
 
   showfun setup_systemd_services
   v setup_systemd_services
+  v setup_fingerprint_pam
 
   showfun setup_power_helpers
   v setup_power_helpers

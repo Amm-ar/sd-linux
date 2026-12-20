@@ -1,4 +1,4 @@
-import QtQuick 2.15
+import QtQuick
 
 // A clipped source for the family's effects. Moving the crop never asks the
 // decoder for another image and leaves the clock and control masks in place.

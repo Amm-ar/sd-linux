@@ -600,13 +600,9 @@ Singleton {
 		const lowerUrl = rawUrl.toLowerCase();
 		const lowerTitle = (player?.trackTitle ?? "").toLowerCase();
 		const lowerAlbum = (player?.trackAlbum ?? "").toLowerCase();
-		// YouTube hover previews inherit the browser MPRIS service, but their
-		// page URL has no playable video id. Reject them before the streaming
-		// branches below can accept isPlaying/length as sufficient evidence.
-		if (root._isBrowserPlayer(player) && root._isYoutubeUrl(rawUrl)
-				&& root._extractYoutubeVideoId(rawUrl).length === 0) {
-			return false;
-		}
+		// A YouTube browse page has no playable video id. YouTube Music is the
+		// exception: a playlist page can be playing a song and carries no `v=`.
+		if (root._onYoutubeBrowsePage(player)) return false;
 		if (lowerUrl.includes("x.com") || lowerUrl.includes("twitter.com") ||
 			lowerTitle.includes("x.com") || lowerTitle.includes("twitter.com") ||
 			lowerAlbum.includes("x.com") || lowerAlbum.includes("twitter.com")) {
@@ -740,13 +736,11 @@ Singleton {
 		if (isBrowserPlayer && trackLength > 0 && trackLength < 15 && !trackUrl.includes("youtube.com") && !trackUrl.includes("youtu.be")) {
 			return false;
 		}
-		// Ignore YouTube hover cards with zero progress (no playback yet)
-		if (isBrowserPlayer && root._isYoutubeUrl(trackUrl)) {
-			if (root._extractYoutubeVideoId(trackUrl).length === 0) return false;
-			if (!player.isPlaying) {
-				const hasProgress = (player.position ?? 0) > 0 || (player.length ?? 0) > 0;
-				if (!hasProgress) return false;
-			}
+		// Ignore YouTube hover cards with zero progress (no playback yet). A
+		// YouTube Music playlist page has no video id but can be playing.
+		if (isBrowserPlayer && root._isYoutubeUrl(trackUrl) && !player.isPlaying) {
+			const hasProgress = (player.position ?? 0) > 0 || (player.length ?? 0) > 0;
+			if (!hasProgress) return false;
 		}
 		
 		return true;
@@ -1296,6 +1290,14 @@ Singleton {
 		return !meta || (root._nativeStreamMetadata && !meta.state) || meta.state === "running";
 	}
 
+	// Memoized by node identity: a metadata refresh must not produce a new array, or the mixer's
+	// ScriptModel rebuilds its rows mid-drag and the active slider dies.
+	property var _mixerAppNodesCache: []
+	function _sameNodeList(a, b): bool {
+		if (a.length !== b.length) return false
+		for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false
+		return true
+	}
 	readonly property var mixerAppNodes: {
 		const nodes = (Audio.outputAppNodes ?? []).filter(node => root._streamIsBound(node));
 		const byKey = ({});
@@ -1309,7 +1311,18 @@ Singleton {
 				byKey[key] = node;
 			}
 		}
-		return order.map(key => byKey[key]);
+		const arr = order.map(key => byKey[key]);
+		return root._sameNodeList(arr, root._mixerAppNodesCache) ? root._mixerAppNodesCache : (root._mixerAppNodesCache = arr);
+	}
+
+	// The mixer row controls every stream behind its node: a game often plays through
+	// several nodes with the same app key, and one of them eating the change looks like a dead slider.
+	function setStreamVolume(node, v: real): void {
+		const clamped = Math.max(0, Math.min(1, v))
+		const key = node ? root._streamAppKey(node) : ""
+		if (!node?.audio) return
+		const targets = key ? (Audio.outputAppNodes ?? []).filter(n => n?.audio && root._streamAppKey(n) === key) : [node]
+		for (const t of targets) t.audio.volume = clamped
 	}
 
 	function playerForStreamNode(node): MprisPlayer {
