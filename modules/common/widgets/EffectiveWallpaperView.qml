@@ -34,6 +34,12 @@ Item {
     property int fillMode: Wallpapers.imageFillFor(Wallpapers.fillMode)
     property size decodeSize: Qt.size(0, 0)
     property int decodeFps: 0
+    // With no size asked for, what the screen can show: an 8004x3406 wallpaper read whole held 109 MB.
+    readonly property size readSize: {
+        if (root.decodeSize.width > 0 || root.decodeSize.height > 0 || !root.screen) return root.decodeSize
+        const dpr = root.screen.devicePixelRatio ?? 1
+        return Qt.size(Math.ceil(root.scene.width * dpr), Math.ceil(root.scene.height * dpr))
+    }
     readonly property real glyphRenderScale: root.provideTexture && root.decodeSize.width > 0 && root.decodeSize.height > 0
         ? Math.max(0.25, Math.min(1, Math.max(root.decodeSize.width / Math.max(1, root.width),
             root.decodeSize.height / Math.max(1, root.height)))) : 1
@@ -129,8 +135,8 @@ Item {
                 cache: !root.wearsGlyphs && (!root.provideTexture || root.mipmapped)
                 // Mipmapped, 2 px over the asked size: a plain copy elsewhere at that size would share its texture (IrisImage).
                 sourceSize: root.fillMode === Image.Tile || root.fillMode === Image.Pad ? Qt.size(0, 0)
-                    : glyphs.item?.readSize ?? (root.provideTexture ? root.decodeSize
-                    : Qt.size(root.decodeSize.width > 0 ? root.decodeSize.width + 2 : 0, root.decodeSize.height > 0 ? root.decodeSize.height + 2 : 0))
+                    : glyphs.item?.readSize ?? (root.provideTexture ? root.readSize
+                    : Qt.size(root.readSize.width > 0 ? root.readSize.width + 2 : 0, root.readSize.height > 0 ? root.readSize.height + 2 : 0))
                 // Lenses request mipmaps explicitly; ordinary samplers keep their own unfiltered texture.
                 mipmap: !root.provideTexture || root.mipmapped
             }
@@ -145,7 +151,7 @@ Item {
                 cache: false
                 playing: visible && root.motion
                 sourceSize: root.fillMode === Image.Tile || root.fillMode === Image.Pad ? Qt.size(0, 0)
-                    : glyphs.item?.readSize ?? root.decodeSize
+                    : glyphs.item?.readSize ?? root.readSize
                 onCurrentFrameChanged: glyphs.item?.pictureFrame()
                 onStatusChanged: {
                     glyphs.pictureInvalidated()
