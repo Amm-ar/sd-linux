@@ -80,10 +80,14 @@ class LastGood(unittest.TestCase):
         self.assertEqual((self.live / "shell.qml").read_text(), "new")
 
     def test_untried_files_are_not_kept(self):
-        time.sleep(1.2)
-        self.assertEqual(self.run_it("save", "1").stdout, "kept\n")
+        # Files copied just before the start, as an update does, have been tried.
+        time.sleep(0.05)
+        shell = subprocess.Popen(["sleep", "60"])
+        self.addCleanup(lambda: (shell.kill(), shell.wait()))
+        time.sleep(0.05)
+        self.assertEqual(self.run_it("save", str(shell.pid)).stdout, "kept\n")
         (self.live / "shell.qml").write_text("untried")
-        self.assertIn("not kept", self.run_it("save", "1").stdout)
+        self.assertIn("not kept", self.run_it("save", str(shell.pid)).stdout)
         self.assertEqual((self.state / "last-good/shell/shell.qml").read_text(), "good")
 
     def test_checkout_is_left_alone(self):

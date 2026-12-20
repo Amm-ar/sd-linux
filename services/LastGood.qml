@@ -13,7 +13,6 @@ Singleton {
 
     readonly property int wait: Number(Quickshell.env("INIR_LAST_GOOD_WAIT") || 120)
     readonly property string script: Quickshell.shellPath("scripts/inir-last-good")
-    property real _startedAt: Date.now()
     property bool broken: false
 
     // Later than `inir update` takes to notice and undo it by itself.
@@ -26,6 +25,6 @@ Singleton {
     Timer {
         interval: root.wait * 1000
         running: GlobalStates.desktopReady && !root.broken
-        onTriggered: Quickshell.execDetached([root.script, "save", String(Math.ceil((Date.now() - root._startedAt) / 1000) + 5)])
+        onTriggered: Quickshell.execDetached([root.script, "save", String(Quickshell.processId)])
     }
 }

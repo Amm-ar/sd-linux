@@ -113,7 +113,7 @@ M
     win=$(DISPLAY=":$n" xdotool search --name niri | head -n1)
     [ -n "$win" ] && DISPLAY=":$n" xdotool windowmove "$win" 0 0 windowsize "$win" "${size%x*}" "${size#*x}" windowfocus "$win"
     qs=$(ls -d "$HOME"/.local/share/inir/runtime/*/bin/qs 2>/dev/null | sort -V | tail -n1) # inir brings its own newer Qt
-    start_inside shell env QS_DISABLE_CRASH_HANDLER=1 INIR_DISABLE_HOT_RELOAD=1 "${qs:-qs}" -n -p "$H/.config/quickshell/inir"
+    start_inside shell env QS_DISABLE_CRASH_HANDLER=1 INIR_DISABLE_HOT_RELOAD=1 INIR_LAST_GOOD_WAIT=10 "${qs:-qs}" -n -p "$H/.config/quickshell/inir"
     for _ in $(seq 60); do sleep 0.5; grep -qE "desktop still|\[Plugins\].*failed to load|Failed to load configuration" "$B/shell.log" && break; done; sleep "${SETTLE:-3}"
     inside niri msg outputs | grep -E 'Output|Logical size'; echo "shell log: $B/shell.log" ;;
 run) shift; inside "$@" ;;

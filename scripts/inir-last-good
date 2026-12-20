@@ -1,6 +1,6 @@
 #!/bin/bash
 # Keeps a copy of the shell as it last ran well, and puts it back when the shell can't start.
-#   inir-last-good save [SECONDS]   the shell has run well for SECONDS (services/LastGood.qml)
+#   inir-last-good save [PID]       the shell running as PID has done well for a while (services/LastGood.qml)
 #   inir-last-good restore          run by inir-rescue.service
 #   inir-last-good status
 set -u
@@ -19,7 +19,9 @@ save)
     fi
     # Files that came in after the shell started have not been tried yet.
     if [[ "${2:-}" =~ ^[0-9]+$ ]]; then
-        [ -z "$(find "$live" "$data/plugins" -name __pycache__ -prune -o -type f -newerct "$2 seconds ago" -print -quit)" ] || { echo "changed since the shell started: not kept"; exit 0; }
+        # To the hundredth: an update copies its files and starts the shell right after.
+        began=$(awk -v now="$(date +%s.%N)" -v tick="$(getconf CLK_TCK)" 'NR == FNR { up = $1; next } { sub(/.*\) /, ""); printf "%.2f", now - up + $20 / tick }' /proc/uptime "/proc/$2/stat") && [ -n "$began" ] || exit 1
+        [ -z "$(find "$live" "$data/plugins" -name __pycache__ -prune -o -type f -newerct "@$began" -print -quit)" ] || { echo "changed since the shell started: not kept"; exit 0; }
     fi
     rm -rf "$good.new"; mkdir -p "$good.new/plugins"
     rsync "${opts[@]}" --link-dest="$good/shell" "$live/" "$good.new/shell/" && \

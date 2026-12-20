@@ -28,6 +28,7 @@ ipc settings toggle
 ipc battery simulate "77 discharging"; ipc iris tap battery; sleep 1; ipc battery-care toggle; sleep 1; ipc battery-care toggle
 ipc clean start; sleep 1.5; [ "$("$V" ipc clean status)" != off ] || fail "cleaning mode did not start"; [ -z "${SHOTS:-}" ] || "$V" shot "$SHOTS/clean.png"
 ipc clean stop; sleep 0.5; [ "$("$V" ipc clean status)" = off ] || fail "cleaning mode did not end"
+"$V" run "$(cd "$(dirname "$0")/.." && pwd)/scripts/inir-last-good" status 2>/dev/null | grep -q "^kept" || fail "the shell did not keep itself as working"
 ipc lock activate; sleep 1.5
 kill -0 "$(cat "$SD_VIRTUAL/shell.pid")" 2>/dev/null || fail "the shell ended"
 # Nothing inside can give these: no power service, sound server or internet is expected there.
