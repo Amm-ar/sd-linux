@@ -73,9 +73,6 @@ binds {
     // Cheatsheet
     Mod+Slash { spawn "inir" "cheatsheet" "toggle"; }
 
-    // Next panel family: Material, Waffle, iRiS
-    Mod+Shift+W { spawn "inir" "panelFamily" "cycle"; }
-
     // Session and power menu
     Mod+Shift+Q { spawn "inir" "session" "toggle"; }
 

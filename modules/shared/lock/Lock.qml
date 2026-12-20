@@ -182,7 +182,7 @@ Scope {
     // Material's is the shared one. The family is read while unlocked and kept while locked, so a family switch never
     // swaps the surface under a locked session.
     readonly property string family: Config.ready && !GlobalStates.screenLocked ? Plugins.active : root._cachedFamily
-    property string _cachedFamily: "ii"
+    property string _cachedFamily: "iris"
     onFamilyChanged: if (!GlobalStates.screenLocked) root._cachedFamily = root.family
     readonly property string familySurface: (!CompositorService.isNiri && Plugins.part(root._cachedFamily, "lockSurface.hyprland"))
         || Plugins.part(root._cachedFamily, "lockSurface")

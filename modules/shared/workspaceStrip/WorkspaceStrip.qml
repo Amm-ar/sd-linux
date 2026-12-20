@@ -103,14 +103,14 @@ Scope {
             readonly property string edgeSlot: isRight ? "right" : "left"
 
             // Material's panels through the layout service, another family's chrome through its own style.
-            readonly property var panelInsets: (Config.options?.panelFamily ?? "ii") === "ii"
+            readonly property var panelInsets: (Config.options?.panelFamily ?? "iris") === "ii"
                 ? ShellLayoutController.desktopInsets(screenName) : FamilyStyle.insets(modelData)
             readonly property int rawTopPanelInset: Math.max(0, panelInsets?.top ?? 0)
             readonly property int rawBottomPanelInset: Math.max(0, panelInsets?.bottom ?? 0)
             readonly property int rawSidePanelInset: Math.max(0,
                 isRight ? (panelInsets?.right ?? 0) : (panelInsets?.left ?? 0))
             readonly property bool edgeSidebarOpen:
-                (Config.options?.panelFamily ?? "ii") === "ii"
+                (Config.options?.panelFamily ?? "iris") === "ii"
                 && ShellLayoutController.sidebarOpenAtSlot(edgeSlot)
             readonly property string notificationPosition:
                 Config.family?.notifications?.position ?? "topRight"

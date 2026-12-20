@@ -746,6 +746,7 @@ QtObject {
     // person's own), so a family added from the Hub can be picked here without editing this list.
     function familyChoices(): var {
         const known = [{label:"iRiS",value:"iris",glyph:"visibility"},{label:"Material",value:"ii",glyph:"dashboard"},{label:"Windows 11",value:"waffle",glyph:"window"}]
+            .filter(family => Plugins.families.includes(family.value))
         const extra = Plugins.families.filter(id => !known.some(family => family.value === id))
             .map(id => ({ label: String(Plugins.manifests[id]?.name ?? id), value: id, glyph: String(Plugins.manifests[id]?.icon ?? "deployed_code") }))
         return known.concat(extra)
@@ -1881,10 +1882,10 @@ QtObject {
         { section: "general", group: "Settings window", label: "Player", description: "The cover large, or one line with its keys.", path: "iris.appearance.settingsPlayer", kind: "choice", tune: true, fallback: "cover", showIf: () => String(Config.options?.iris?.appearance?.settingsPanel ?? "prism") === "prism" && Array.from(Config.options?.iris?.appearance?.settingsAside ?? ["player"]).includes("player"), choices: [{ label: "Cover", value: "cover", glyph: "album" }, { label: "Bar", value: "bar", glyph: "view_agenda" }], keywords: ["player", "music", "media", "now playing", "cover", "compact", "bar", "reproductor"] },
         { section: "general", group: "Settings window", label: "Layout", description: "How Settings lays out its areas.", path: "iris.appearance.settingsLayout", kind: "choice", tune: true, fallback: "classic", showIf: () => IrisDesign.skin("settingsPage").length === 0, choices: [{ label: "Classic", value: "classic", glyph: "view_sidebar", detail: "A sidebar of areas beside the page." }, { label: "Folio", value: "folio", glyph: "article", detail: "Reads like a page." }], keywords: ["settings", "layout", "classic", "sidebar", "folio", "deck", "console", "pliego", "baraja", "consola", "cards", "tiles"] },
         { section: "general", group: "Settings window", label: "Original design", description: "The Settings of v2.33 with today's options.", path: "iris.appearance.settingsOriginal", kind: "switch", tune: true, fallback: false, showIf: () => IrisDesign.skin("settingsPage").length === 0, keywords: ["settings", "design", "original", "old", "classic", "v2.33", "list", "tiles", "plates", "viejo", "anterior", "clásico", "lista", "diseño"] },
-        { section: "general", group: "Shell", label: "Family", description: "The whole shell's look.", path: "panelFamily", kind: "choice", fallback: "ii", get choices() { return root.familyChoices() }, keywords: ["family", "material", "waffle", "windows", "ii", "switch", "familia"] },
+        { section: "general", group: "Shell", label: "Family", description: "The whole shell's look.", path: "panelFamily", kind: "choice", fallback: "iris", showIf: () => Plugins.families.length > 1, get choices() { return root.familyChoices() }, keywords: ["family", "material", "waffle", "windows", "ii", "switch", "familia"] },
         { section: "general", group: "Shell", label: "Low power", description: "Turns glass, blur and heavy effects off.", path: "performance.lowPower", kind: "switch", fallback: false, keywords: ["performance", "battery", "effects", "glass", "blur", "rendimiento"] },
-        { section: "general", group: "Shell", label: "Switch shortcut goes through", description: "The families the switch shortcut steps through.", path: "familyCycle", kind: "pieces", tune: true, fallback: ["ii", "waffle", "iris"], get choices() { return root.familyChoices().map(family => ({ label: family.label, value: family.value })) }, keywords: ["family", "cycle", "shortcut", "keybind", "switch"] },
-        { section: "general", group: "Shell", label: "Animated switch", description: "A short transition instead of a cut.", path: "familyTransitionAnimation", kind: "switch", tune: true, fallback: true, keywords: ["family", "transition", "animation"] },
+        { section: "general", group: "Shell", label: "Switch shortcut goes through", description: "The families the switch shortcut steps through.", path: "familyCycle", kind: "pieces", tune: true, fallback: ["iris"], showIf: () => Plugins.families.length > 1, get choices() { return root.familyChoices().map(family => ({ label: family.label, value: family.value })) }, keywords: ["family", "cycle", "shortcut", "keybind", "switch"] },
+        { section: "general", group: "Shell", label: "Animated switch", description: "A short transition instead of a cut.", path: "familyTransitionAnimation", kind: "switch", tune: true, fallback: true, showIf: () => Plugins.families.length > 1, keywords: ["family", "transition", "animation"] },
 
         { section: "spotlight", group: "Web search", label: "Search the web with", description: "What ? and Search the web use in Spotlight.", path: "search.engineBaseUrl", kind: "choice", fallback: "https://www.google.com/search?q=",
             choices: [{label:"Google",value:"https://www.google.com/search?q="},{label:"DuckDuckGo",value:"https://duckduckgo.com/?q="},{label:"Brave",value:"https://search.brave.com/search?q="},{label:"Bing",value:"https://www.bing.com/search?q="},{label:"Startpage",value:"https://www.startpage.com/do/search?q="}],
@@ -2255,21 +2256,16 @@ QtObject {
         { tune: true, section: "keyboard", group: "Tablet", comp: "input", key: "tablet.left-handed", label: "Turn the tablet around", description: "For the left hand.", kind: "switch", fallback: false, showIf: () => CompositorConfig.has("input", "tablet.left-handed") },
         { section: "touch", group: "Gestures", label: "Swipes and pinches", description: "What your fingers do on the screen, over any app.", path: "touch.gestures.enable", kind: "switch", fallback: true, showIf: () => TouchGestures.available, keywords: ["touchscreen", "gesture", "finger", "gestos"] },
         { section: "touch", group: "Gestures", label: "How far to move", description: "Before a swipe or a pinch counts.", path: "touch.gestures.distance", visibleWhen: "touch.gestures.enable", kind: "choice", fallback: "medium", choices: [{label:"Short",value:"short"},{label:"Medium",value:"medium"},{label:"Long",value:"long"}], showIf: () => TouchGestures.available, keywords: ["distance", "sensitivity"] },
-        root.touchRow("From an edge", "edgeTopLeft", "Down from the top left", "none", { description: "One finger, starting at the very edge." }),
-        root.touchRow("From an edge", "edgeTop", "Down from the top middle", "dashboard"),
+        root.touchRow("From an edge", "edgeTop", "Down from the top middle", "dashboard", { description: "One finger, starting at the very edge." }),
         root.touchRow("From an edge", "edgeTopRight", "Down from the top right", "controls"),
         root.touchRow("From an edge", "edgeBottom", "Up from the bottom", "overview"),
-        root.touchRow("From an edge", "edgeLeft", "In from the left", "none"),
         root.touchRow("From an edge", "edgeRight", "In from the right", "controls"),
-        { section: "touch", group: "Several fingers", label: "Fingers", description: "Two also scroll and zoom in apps.", path: "touch.gestures.fingers", visibleWhen: "touch.gestures.enable", kind: "choice", fallback: 3, choices: [{label:"Two",value:2},{label:"Three",value:3},{label:"Four",value:4}], showIf: () => TouchGestures.available },
-        root.touchRow("Several fingers", "swipeLeft", "Swipe left", "windowNext"),
+        root.touchRow("Several fingers", "swipeLeft", "Swipe left", "windowNext", { description: "Three fingers or more." }),
         root.touchRow("Several fingers", "swipeRight", "Swipe right", "windowPrevious"),
         root.touchRow("Several fingers", "swipeUp", "Swipe up", "workspaceNext"),
         root.touchRow("Several fingers", "swipeDown", "Swipe down", "workspacePrevious"),
         root.touchRow("Pinches", "pinch3", "Three fingers together", "overview"),
-        root.touchRow("Pinches", "pinch4", "Four fingers together", "allWindows"),
-        root.touchRow("Pinches", "pinch5", "Five fingers together", "allWindows"),
-        root.touchRow("Pinches", "spread", "Spread three or more", "none"),
+        root.touchRow("Pinches", "pinch4", "Four or five together", "allWindows"),
         { section: "touch", group: "Notifications", label: "Swipe notifications away", description: "Sideways, with a finger or a held pointer.", path: "touch.swipeNotifications", kind: "switch", fallback: true, showIf: () => TouchGestures.available, keywords: ["dismiss", "clear", "swipe"] },
         { section: "touch", group: "Touch screen", comp: "input", key: "touch.output", label: "Touch belongs to", kind: "choice", fallback: "", choicesFrom: "compositor", showIf: () => TouchGestures.available && CompositorConfig.has("input", "touch.output") },
         { tune: true, section: "display", group: "Screen", comp: "power", key: "lid-screen-off", label: "Closing the lid turns the laptop's screen off", description: "Its windows move to the other screen.", kind: "switch", fallback: false, showIf: () => CompositorConfig.has("power", "lid-screen-off") },

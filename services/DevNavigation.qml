@@ -99,7 +99,7 @@ Singleton {
     function request(destination: string): string {
         const entry = entryFor(destination)
         if (!entry) return "error:unknown-destination"
-        const family = Config.options?.panelFamily ?? "ii"
+        const family = Config.options?.panelFamily ?? "iris"
         if (entry.family !== "shared" && entry.family !== family)
             return "error:requires-family-" + entry.family
 

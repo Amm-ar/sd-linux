@@ -269,7 +269,7 @@ IrisWidgetFace {
     // The accent it replaced, held only while the undo key shows. iRiS's own keys: the face writes them, never the
     // shared widget under it.
     property var accentBefore: null
-    readonly property bool canUseAccent: (Config.options?.panelFamily ?? "ii") === "iris"
+    readonly property bool canUseAccent: (Config.options?.panelFamily ?? "iris") === "iris"
         && !(String(ThemeService.currentTheme ?? "auto") !== "auto"
             && Boolean(Config.options?.iris?.appearance?.followTheme ?? true))
     function useAsAccent(value: string): void {

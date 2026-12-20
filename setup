@@ -854,11 +854,11 @@ show_status_environment() {
     tui_table_row "Compositor" "$compositor" 22 42
 
     # Panel family
-    local panel_family="ii"
+    local panel_family="iris"
     local user_cfg="$HOME/.config/illogical-impulse/config.json"
     if [[ -r "$user_cfg" ]] && command -v jq >/dev/null 2>&1; then
         local pf
-        pf="$(jq -r '.panelFamily // "ii"' "$user_cfg" 2>/dev/null)"
+        pf="$(jq -r '.panelFamily // "iris"' "$user_cfg" 2>/dev/null)"
         [[ -n "$pf" && "$pf" != "null" ]] && panel_family="$pf"
     fi
     tui_table_row "Panel Family" "$panel_family" 22 42

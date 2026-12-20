@@ -28,7 +28,7 @@ Singleton {
         const families = root.manifests[id]?.families
         return !Array.isArray(families) || families.length === 0 || families.includes(family)
     }
-    readonly property string active: String(Config.options?.panelFamily ?? "ii")
+    readonly property string active: String(Config.options?.panelFamily ?? "iris")
 
     // The family whose Settings opens: the active one, or the one it wears instead while a key of its own says so
     // (`settingsFrom`: { family, when }).

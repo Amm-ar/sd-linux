@@ -22,7 +22,7 @@ Singleton {
     readonly property bool vesktopEnabled: (Config.options?.appearance?.wallpaperTheming?.enableVesktop ?? true) !== false
     readonly property var wallpaperThemingCfg: Config.options?.appearance?.wallpaperTheming ?? null
     readonly property var terminalAdjCfg: wallpaperThemingCfg?.terminalColorAdjustments ?? null
-    readonly property string panelFamily: Config.options?.panelFamily ?? "ii"
+    readonly property string panelFamily: Config.options?.panelFamily ?? "iris"
     readonly property bool familyUsesMainWallpaper: {
         const key = Plugins.settingKey(panelFamily, "wallpaper")
         return key.length === 0 || (Config.getNestedValue(key + ".useMainWallpaper", true) ?? true)

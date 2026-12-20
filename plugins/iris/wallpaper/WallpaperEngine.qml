@@ -695,7 +695,7 @@ Item {
     // ── Where it lands ───────────────────────────────────────────────────
     readonly property string selectionTarget: Wallpapers.currentSelectionTarget()
     readonly property bool overviewTargetable: (Config.options?.background?.backdrop?.enable ?? true)
-        && (Config.options?.panelFamily ?? "ii") !== "waffle"
+        && (Config.options?.panelFamily ?? "iris") !== "waffle"
     readonly property bool targetsOverview: root.selectionTarget === "backdrop"
     readonly property bool multiMonitor: Config.options?.background?.multiMonitor?.enable ?? false
     function targetOverview(overview: bool): void {

@@ -87,7 +87,7 @@ Singleton {
         { id: "name", label: "A to Z", icon: "sort_by_alpha" }
     ]
     readonly property string family: {
-        const panel = String(Config.options?.panelFamily ?? "ii")
+        const panel = String(Config.options?.panelFamily ?? "iris")
         return panel === "ii" ? "material" : panel
     }
     readonly property var extraSources: Array.from(Config.options?.hub?.sources ?? [])

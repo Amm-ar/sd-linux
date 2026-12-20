@@ -20,7 +20,7 @@ Singleton {
     readonly property var familyEnables: Config.options?.background?.widgets?.familyEnables ?? []
     // Which widgets the active family has out; one it never switched keeps the widget's own `enable`.
     readonly property var enables: Array.from(root.familyEnables).find(entry => entry?.family === root.family)?.widgets ?? ({})
-    readonly property string family: Config.options?.panelFamily ?? "ii"
+    readonly property string family: Config.options?.panelFamily ?? "iris"
     readonly property var storedRecords: Config.options?.background?.widgets?.outputOverrides ?? []
     readonly property var records: Array.from(root.storedRecords ?? [], record => root.readRecord(record))
     readonly property var geometryKeys: ["x", "y", "placementStrategy", "sizeClass", "widgetScale", "freeWidth", "freeHeight", "locked", "enable"]

@@ -67,7 +67,7 @@ Scope {
     /// ```
     IpcHandler {
         target: "background"
-        enabled: backgroundScope.family.length === 0 || (Config.options?.panelFamily ?? "ii") === backgroundScope.family
+        enabled: backgroundScope.family.length === 0 || (Config.options?.panelFamily ?? "iris") === backgroundScope.family
         /// Put every desktop widget on `iris`, `material`, `individual`, `instrument` or `readout`; `undo` brings
         /// back the design and each widget's own look from before; `status` reports the design, how many widgets keep
         /// their own look and whether an undo is available.
@@ -859,7 +859,7 @@ Scope {
         // An iRiS texture over the wallpaper (Afterglow's grade, Light leak's exposure) filters whatever is drawn here
         // (still, transition, preview, video, GIF), so the picture is drawn here, not by awww; leaving it, the picture
         // stays drawn here until awww shows it.
-        readonly property string irisTexture: (Config.options?.panelFamily ?? "ii") === "iris"
+        readonly property string irisTexture: (Config.options?.panelFamily ?? "iris") === "iris"
             ? String(Config.options?.iris?.appearance?.texture ?? "solid") : "solid"
         readonly property bool textureWallpaperActive: bgRoot.irisTextureActive || bgRoot.glyphsActive
         // Glyphs read whatever is drawn here, like a family's texture: the picture is drawn here, not by awww.

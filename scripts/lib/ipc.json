@@ -3609,14 +3609,14 @@
   {
    "name": "panelFamily",
    "family": "shared",
-   "description": "Switch between the three shell families: Material ii (default), Waffle (Windows 11-like), and iRiS (the Island family).",
+   "description": "Switch between the installed shell families. This repo carries iRiS; others come from the hub.",
    "notes": "```kdl\nMod+Shift+W { spawn \"inir\" \"panelFamily\" \"cycle\"; }\n```",
    "example": "Mod+Shift+W { spawn \"inir\" \"panelFamily\" \"cycle\"; }",
    "functions": [
     {
      "name": "cycle",
      "args": [],
-     "description": "Switch to the next family in the switch list (`familyCycle`, in its order; all three by default, set in any family's Settings)",
+     "description": "Switch to the next family in the switch list (`familyCycle`, in its order; set in Settings)",
      "values": []
     },
     {
@@ -3624,7 +3624,7 @@
      "args": [
       "family"
      ],
-     "description": "Set specific family (\"ii\", \"waffle\", or \"iris\")",
+     "description": "Set specific family, by its id (\"iris\")",
      "values": []
     },
     {
@@ -4546,7 +4546,7 @@
     {
      "name": "status",
      "args": [],
-     "description": "Print the touchscreen, whether swipes are read and the last action",
+     "description": "Print the touchscreen, whether gestures are read and the last action",
      "values": []
     },
     {

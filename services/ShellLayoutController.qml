@@ -21,7 +21,7 @@ import qs.modules.common
 Singleton {
     id: root
 
-    readonly property string activeFamily: Config.options?.panelFamily ?? "ii"
+    readonly property string activeFamily: Config.options?.panelFamily ?? "iris"
     readonly property int desktopWidgetOuterGap: 12
 
     FamilyPartLoader { id: familyLayout; part: "layout" }

@@ -17,7 +17,7 @@ Singleton {
     readonly property bool enabled: Appearance.animationsEnabled && Appearance.effectsEnabled
         && (Config.options?.appearance?.imageDust ?? false)
     /// The family on screen; the wizard, which tries families on, sets its own.
-    property string family: Config.options?.panelFamily ?? "ii"
+    property string family: Config.options?.panelFamily ?? "iris"
     readonly property string familyHand: String(Plugins.manifests[root.family]?.glyph ?? "dust")
     readonly property string hand: {
         const chosen = String(Config.options?.appearance?.glyph?.hand ?? "auto")

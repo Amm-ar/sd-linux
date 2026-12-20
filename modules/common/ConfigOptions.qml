@@ -8,9 +8,9 @@ JsonAdapter {
     property list<string> enabledPanels: ["iiBar", "iiBackground", "iiBackdrop", "iiCheatsheet", "iiControlPanel", "iiDock", "iiLock", "iiMediaControls", "iiNotificationPopup", "iiOnScreenDisplay", "iiOnScreenKeyboard", "iiOverlay", "iiOverview", "iiPolkit", "iiRegionSelector", "iiScreenCorners", "iiSessionScreen", "iiSidebarLeft", "iiSidebarRight", "iiTilingOverlay", "iiVerticalBar", "iiWallpaperSelector", "iiWallpaperLauncher", "iiCoverflowSelector", "iiClipboard", "iiShellUpdate", "iiDashboard", "iiBootGreeting", "iiMascotCompanion"]
     property list<string> knownPanels: [] // Tracks panels the user has seen; used to distinguish "user disabled" from "new in update"
     property int factoryPanels: 0 // The last step of ConfigMigrations' factoryPanelSteps this file took
-    property string panelFamily: "ii" // an installed family's id (Plugins.families)
+    property string panelFamily: "iris" // an installed family's id (Plugins.families)
     property bool familyTransitionAnimation: true // Show animated overlay when switching families
-    property list<string> familyCycle: ["ii", "waffle", "iris"] // Families the switch shortcut (panelFamily cycle) walks through
+    property list<string> familyCycle: ["iris"] // Families the switch shortcut (panelFamily cycle) walks through
 
     property JsonObject policies: JsonObject {
         property int ai: 0 // 0: No | 1: Yes | 2: Local
@@ -376,25 +376,20 @@ JsonAdapter {
 
     property JsonObject touch: JsonObject {
         property bool swipeNotifications: true
-        // Touchscreen swipes, read by lisgd. Actions: TouchGestures.actions, or "none".
+        // Touchscreen gestures. Actions: TouchGestures.actions, or "none".
         property JsonObject gestures: JsonObject {
             property bool enable: true
-            property int fingers: 3
             property string distance: "medium" // "short" | "medium" | "long"
             property string swipeLeft: "windowNext"
             property string swipeRight: "windowPrevious"
             property string swipeUp: "workspaceNext"
             property string swipeDown: "workspacePrevious"
-            property string edgeTopLeft: "none"
             property string edgeTop: "dashboard" // its middle
             property string edgeTopRight: "controls"
             property string edgeBottom: "overview"
-            property string edgeLeft: "none"
             property string edgeRight: "controls"
             property string pinch3: "overview"
-            property string pinch4: "allWindows"
-            property string pinch5: "allWindows"
-            property string spread: "none" // three fingers or more
+            property string pinch4: "allWindows" // four fingers or more
         }
     }
 

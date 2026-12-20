@@ -357,7 +357,7 @@ Item {
                         implicitWidth: 30
                         implicitHeight: 30
                         visible: EasyEffects.available
-                            && (Config.options?.panelFamily ?? "ii") === "ii"
+                            && (Config.options?.panelFamily ?? "iris") === "ii"
                             && (Config.options?.enabledPanels ?? []).includes("iiEqualizer")
                         buttonRadius: Appearance.editorialEverywhere ? Appearance.rounding.small : Appearance.rounding.full
                         colBackground: "transparent"

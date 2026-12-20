@@ -26,19 +26,11 @@
   </sub>
 </p>
 
-## Families
+## Look
 
 <p align="center"><img src="docs/shots/readme-iris.webp" alt="iRiS" width="100%"><br><sub><b>iRiS</b> · One Island on any edge that becomes what you open, plus a dock</sub></p>
 
-<table>
-<tr>
-<td width="33%" valign="top"><img src="docs/shots/readme-material.webp" alt="Material" width="100%"><br><sub><b>Material</b> · A bar on any edge, sidebars, overview, global styles</sub></td>
-<td width="33%" valign="top"><img src="docs/shots/readme-waffle.webp" alt="Waffle" width="100%"><br><sub><b>Waffle</b> · A Windows 11 taskbar, Start and panels, in Fluent or Liquid glass</sub></td>
-<td width="33%" valign="top"><img src="docs/shots/readme-nihil.webp" alt="NiHiL" width="100%"><br><sub><b>NiHiL</b> · A glass bar on any edge and one dashboard beside it</sub></td>
-</tr>
-</table>
-
-`Super+Shift+W` switches between them. More looks, widgets, themes and web apps are in the [hub](https://inir.space/hub).
+This fork keeps one style. More looks, widgets, themes and web apps are in the [hub](https://inir.space/hub).
 
 <table>
 <tr>

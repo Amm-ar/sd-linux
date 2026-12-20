@@ -340,9 +340,15 @@ ShellRoot {
     // The panel lists come from each family's plugin.json: they settle once both the config and the plugins are read.
     function _settlePanels(): void {
         if (!Config.ready || !Plugins.ready || root._migrationDone) return
+        // A family that is no longer installed would leave an empty screen.
+        if (!Plugins.has(Plugins.active) && Plugins.families.length > 0) {
+            const family = Plugins.has("iris") ? "iris" : Plugins.families[0]
+            console.warn(`[Shell] The ${Plugins.active} family is not installed: wearing ${family}`)
+            Config.setNestedValue("panelFamily", family)
+        }
         // Only reset enabledPanels if it's empty or undefined (first run / corrupted config)
         if (!Config.options?.enabledPanels || Config.options.enabledPanels.length === 0) {
-            const panels = Plugins.panels(Config.options?.panelFamily ?? "ii")
+            const panels = Plugins.panels(Config.options?.panelFamily ?? "iris")
             if (panels.length > 0)
                 Config.setNestedValue("enabledPanels", panels)
         }
@@ -355,7 +361,7 @@ ShellRoot {
         if (_migrationDone) return;
         _migrationDone = true;
 
-        const family = Config.options?.panelFamily ?? "ii";
+        const family = Config.options?.panelFamily ?? "iris";
         let panels = [...(Config.options?.enabledPanels ?? [])];
         let changed = false;
 
@@ -874,7 +880,7 @@ ShellRoot {
 
     LazyLoader {
         active: Config.ready
-            && (Config.options?.panelFamily ?? "ii") === "ii"
+            && (Config.options?.panelFamily ?? "iris") === "ii"
             && !root.iiAltSwitcherNoVisual
         source: "modules/shared/altSwitcher/AltSwitcher.qml"
     }
@@ -1093,7 +1099,7 @@ ShellRoot {
             id: family
             required property string modelData
             readonly property bool chosen: Config.ready && Plugins.ready && !root._familyPanelsSuspended
-                && (Config.options?.panelFamily ?? "ii") === family.modelData
+                && (Config.options?.panelFamily ?? "iris") === family.modelData
             readonly property bool panelsWanted: family.chosen && GlobalStates.deferredPanelsReady
             // A part gets its source the first time it's wanted and keeps it while the family is in use: a LazyLoader
             // compiles its source as soon as it has one (every family's parts compiled before the first frame), and
@@ -1249,7 +1255,7 @@ ShellRoot {
             id: component
             required property string modelData
             readonly property bool wanted: Config.ready && Plugins.ready && GlobalStates.deferredPanelsReady
-                && !root._familyPanelsSuspended && Plugins.wornWith(component.modelData, Config.options?.panelFamily ?? "ii")
+                && !root._familyPanelsSuspended && Plugins.wornWith(component.modelData, Config.options?.panelFamily ?? "iris")
             // Compiled the first time it is wanted, kept while the shell runs, as the family parts are.
             property bool used: false
             onWantedChanged: if (component.wanted) component.used = true
@@ -1316,7 +1322,7 @@ ShellRoot {
     }
 
     function cyclePanelFamily() {
-        const currentFamily = Config.options?.panelFamily ?? "ii"
+        const currentFamily = Config.options?.panelFamily ?? "iris"
         const wanted = Array.from(Config.options?.familyCycle ?? families)
         const listed = wanted.filter((family, index) => families.includes(family) && wanted.indexOf(family) === index)
         // A list of one family (or none) is no cycle: the key went there and then did nothing (11-07); go through all.
@@ -1334,7 +1340,7 @@ ShellRoot {
     }
 
     function setPanelFamily(family: string) {
-        const currentFamily = Config.options?.panelFamily ?? "ii"
+        const currentFamily = Config.options?.panelFamily ?? "iris"
         if (families.includes(family) && family !== currentFamily) {
             const currentIndex = families.indexOf(currentFamily)
             const nextIndex = families.indexOf(family)
@@ -1348,7 +1354,7 @@ ShellRoot {
     function wearPanelFamily(family: string): void {
         if (!families.includes(family)) return
         if (root._transitionInProgress) { root._wornNext = family; return }
-        if (family !== (Config.options?.panelFamily ?? "ii")) root.startFamilyTransition(family, "left", true)
+        if (family !== (Config.options?.panelFamily ?? "iris")) root.startFamilyTransition(family, "left", true)
     }
 
     function wearNext(): void {
@@ -1542,18 +1548,16 @@ ShellRoot {
         }
     }
 
-    /// Switch between the three shell families: Material ii (default), Waffle (Windows 11-like), and iRiS (the Island
-    /// family).
+    /// Switch between the installed shell families. This repo carries iRiS; others come from the hub.
     ///
     /// ```kdl
     /// Mod+Shift+W { spawn "inir" "panelFamily" "cycle"; }
     /// ```
     IpcHandler {
         target: "panelFamily"
-        /// Switch to the next family in the switch list (`familyCycle`, in its order; all three by default, set in
-        /// any family's Settings)
+        /// Switch to the next family in the switch list (`familyCycle`, in its order; set in Settings)
         function cycle(): void { root.cyclePanelFamily() }
-        /// Set specific family ("ii", "waffle", or "iris")
+        /// Set specific family, by its id ("iris")
         function set(family: string): void { root.setPanelFamily(family) }
         /// Change to a family at once, without the full-screen transition (the welcome wizard, whose own window dissolves)
         function wear(family: string): void { root.wearPanelFamily(family) }

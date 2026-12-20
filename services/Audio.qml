@@ -499,7 +499,7 @@ Singleton {
 
     readonly property var builtinPacks: ["aurora", "tactile", "lounge", "orbit", "crystal", "arcade"]
     property var userPacks: []
-    readonly property string familyPack: ({ ii: "aurora", iris: "orbit", waffle: "lounge", nihil: "tactile" })[Config.options?.panelFamily ?? "ii"] ?? "aurora"
+    readonly property string familyPack: ({ ii: "aurora", iris: "orbit", waffle: "lounge", nihil: "tactile" })[Config.options?.panelFamily ?? "iris"] ?? "aurora"
     readonly property string selectedPack: Config.options?.sounds?.pack ?? "orbit"
     readonly property string soundPack: root.selectedPack === "auto" ? root.familyPack : root.selectedPack
     readonly property var packs: root.builtinPacks.concat(root.userPacks)

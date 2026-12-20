@@ -149,7 +149,6 @@ case "${SKIP_QUICKSHELL}" in
       return 1
     fi
     local_plugins_install "$II_TARGET" || log_warning "Some of this repo's own plugins were not installed"
-    [[ "${INSTALL_FIRSTRUN}" != true ]] || local_plugins_hub_extras
     # Install the shipped typefaces before the first login, not on the first
     # theme change. The helper uses the CLI's native integration when available.
     bash "${II_TARGET}/scripts/lib/link-bundled-fonts.sh" || log_warning "Could not register bundled fonts; run inir doctor"

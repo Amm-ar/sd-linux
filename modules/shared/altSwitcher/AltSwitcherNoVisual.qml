@@ -82,9 +82,9 @@ Scope {
     }
 
     readonly property bool waffleFamilyActive:
-        (Config.options?.panelFamily ?? "ii") === "waffle"
+        (Config.options?.panelFamily ?? "iris") === "waffle"
     readonly property bool iiFamilyActive:
-        (Config.options?.panelFamily ?? "ii") === "ii"
+        (Config.options?.panelFamily ?? "iris") === "ii"
     readonly property string iiPreset:
         Config.options?.altSwitcher?.preset ?? "default"
     readonly property bool iiNoVisual:

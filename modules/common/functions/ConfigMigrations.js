@@ -519,7 +519,7 @@ function _familyDesktops(obj) {
     const widgets = _get(obj, "background.widgets");
     if (!_isObject(widgets) || Number(widgets.familyDesktops ?? 0) >= familyDesktops) return false;
     widgets.familyDesktops = familyDesktops;
-    const active = String(obj.panelFamily ?? "ii");
+    const active = String(obj.panelFamily ?? "iris");
     for (const record of Array.isArray(widgets.outputOverrides) ? widgets.outputOverrides : []) {
         if (!_isObject(record) || !_isObject(record.widgets) || String(record.output ?? "").startsWith("lock:")) continue;
         const seed = { widgets: {} };

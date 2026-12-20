@@ -2960,11 +2960,9 @@
     },
     "familyTransitionAnimation": true,
     "familyCycle": [
-        "ii",
-        "waffle",
         "iris"
     ],
-    "panelFamily": "nihil",
+    "panelFamily": "iris",
     "enabledPanels": [
         "iiBar",
         "iiBackground",
@@ -3031,22 +3029,17 @@
         "swipeNotifications": true,
         "gestures": {
             "enable": true,
-            "fingers": 3,
             "distance": "medium",
             "swipeLeft": "windowNext",
             "swipeRight": "windowPrevious",
             "swipeUp": "workspaceNext",
             "swipeDown": "workspacePrevious",
-            "edgeTopLeft": "none",
             "edgeTop": "dashboard",
             "edgeTopRight": "controls",
             "edgeBottom": "overview",
-            "edgeLeft": "none",
             "edgeRight": "controls",
             "pinch3": "overview",
-            "pinch4": "allWindows",
-            "pinch5": "allWindows",
-            "spread": "none"
+            "pinch4": "allWindows"
         }
     },
     "voiceSearch": {

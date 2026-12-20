@@ -27,7 +27,7 @@ Singleton {
         && root.isInternalShaderTransitionType(transitionType)
     readonly property string fillMode: Config.options?.background?.fillMode ?? "fill"
     readonly property bool animationEnabled: Config.options?.background?.enableAnimation ?? true
-    readonly property string panelFamily: Config.options?.panelFamily ?? "ii"
+    readonly property string panelFamily: Config.options?.panelFamily ?? "iris"
     // The active family's own wallpaper and backdrop, when it keeps them apart from the main ones (plugin.json `wallpaper`).
     readonly property var _ownBackground: {
         const key = Plugins.settingKey(panelFamily, "wallpaper")

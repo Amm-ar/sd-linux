@@ -12,10 +12,10 @@ local_plugins_list() {
     return 0
 }
 
-# Takes ids, one per line, and drops the ones the repo carries.
+# Takes ids, one per line, and drops the ones the repo carries and the families it leaves out (plugins/removed.txt).
 local_plugins_filter() {
     local own
-    own="$(local_plugins_list)"
+    own="$(local_plugins_list; cat -- "${REPO_ROOT:-.}/plugins/removed.txt" 2>/dev/null || true)"
     if [[ -n "$own" ]]; then grep -vxF -- "$own" || true; else cat; fi
 }
 
@@ -67,14 +67,4 @@ messages_entry_install() {
     compgen -G "/sys/class/wwan/wwan*" >/dev/null || return 0
     install -Dm644 "$REPO_ROOT/assets/applications/inir-messages.desktop" \
         "${XDG_DATA_HOME:-$HOME/.local/share}/applications/inir-messages.desktop"
-}
-
-# What the first install also brings from the hub; the shell works without it.
-local_plugins_hub_extras() {
-    local id
-    [[ -f "$REPO_ROOT/plugins/hub.txt" ]] || return 0
-    while IFS= read -r id; do
-        [[ "$id" =~ ^[a-z0-9-]+$ ]] || continue
-        inir_native_cli hub install "$id" >/dev/null </dev/null || log_warning "Could not install $id from the hub; later: inir hub install $id"
-    done <"$REPO_ROOT/plugins/hub.txt"
 }

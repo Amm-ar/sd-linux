@@ -36,7 +36,7 @@ Scope {
     // The target family's own transition (its part `familyTransition`), Material's ink ripple otherwise. It may say
     // how much the wallpaper blurs (`blur`) and is tinted (`tint`), the plate behind it (`plate`) and its own wallpaper.
     property Item _familyPart: null
-    property string _targetFamily: "ii"
+    property string _targetFamily: "iris"
     property bool _phase: false   // false = enter/hold, true = exit
     property bool _active: false
     // The new family is still being built under the curtain (shell.qml binds it): the hold lasts until it stands.
@@ -111,7 +111,7 @@ Scope {
             fadeOut.stop()
             bgScaleOut.stop()
 
-            root._targetFamily = GlobalStates.familyTransitionTarget || "ii"
+            root._targetFamily = GlobalStates.familyTransitionTarget || "iris"
             root._phase = false
             root._active = true
 
