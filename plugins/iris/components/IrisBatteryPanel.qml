@@ -82,14 +82,9 @@ ColumnLayout {
         current: root.saver?.cpuMaxMhz ?? 0
         onPicked: value => Config.setNestedValue("battery.saver.cpuMaxMhz", value)
     }
-    Choices {
+    IrisChargeLimit {
         visible: BatteryCare.thresholdsSupported
-        title: Translation.tr("Charge up to")
-        note: BatteryCare.fullOnceActive ? Translation.tr("100% this once") : segmentsKnown ? "" : Translation.tr("%1% now").arg(BatteryCare.stopThreshold)
-        readonly property bool segmentsKnown: ["lifespan", "balanced", "full"].includes(BatteryCare.preset)
-        options: [{ value: "lifespan", label: "60%" }, { value: "balanced", label: "80%" }, { value: "full", label: "100%" }]
-        current: BatteryCare.fullOnceActive ? "" : BatteryCare.preset
-        onPicked: value => BatteryCare.applyPreset(value)
+        Layout.fillWidth: true
     }
     Choices {
         visible: Thermals.fanAvailable

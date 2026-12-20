@@ -19,6 +19,7 @@ Singleton {
     readonly property var presets: ({
         lifespan: { start: 50, stop: 60 },
         balanced: { start: 75, stop: 80 },
+        often: { start: 85, stop: 90 },
         full: { start: 95, stop: 100 },
     })
 

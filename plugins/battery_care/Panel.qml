@@ -7,6 +7,7 @@ import Quickshell.Wayland
 import qs
 import qs.services
 import qs.modules.common
+import qs.modules.iris.components
 
 // Battery health, its daily history and the charge thresholds, over the focused screen. Esc or a click outside closes.
 Scope {
@@ -164,18 +165,7 @@ Scope {
     component ThresholdBlock: Column {
         spacing: 10
         visible: BatteryCare.thresholdsSupported
-        Label {
-            width: parent.width
-            text: Translation.tr("Charge limit") + " · " + (BatteryCare.startSupported
-                ? `${BatteryCare.startThreshold}–${BatteryCare.stopThreshold}%` : `${BatteryCare.stopThreshold}%`)
-                + (BatteryCare.fullOnceActive ? " · " + Translation.tr("charging to 100% once") : "")
-        }
-        Row {
-            spacing: 8
-            Choice { name: "lifespan"; label: Translation.tr("Lifespan"); range: "50–60" }
-            Choice { name: "balanced"; label: Translation.tr("Balanced"); range: "75–80" }
-            Choice { name: "full"; label: Translation.tr("Full"); range: "95–100" }
-        }
+        IrisChargeLimit { width: parent.width }
         Button {
             width: parent.width
             text: BatteryCare.fullOnceActive ? Translation.tr("Cancel charging to 100%") : Translation.tr("Charge to 100% once")
@@ -344,17 +334,6 @@ Scope {
                 }
             }
         }
-    }
-
-    component Choice: Button {
-        id: choice
-        required property string name
-        required property string label
-        required property string range
-        width: 116
-        selected: BatteryCare.preset === choice.name && !BatteryCare.fullOnceActive
-        text: `${choice.label}\n${choice.range}%`
-        onClicked: BatteryCare.applyPreset(choice.name)
     }
 
     component Button: Rectangle {

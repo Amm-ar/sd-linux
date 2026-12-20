@@ -113,11 +113,11 @@ Singleton {
             return `setting ${t.start}–${t.stop}%`
         }
 
-        /// Set a preset: `lifespan` (50–60 %), `balanced` (75–80 %) or `full` (95–100 %)
+        /// Set a preset: `lifespan` (50–60 %), `balanced` (75–80 %), `often` (85–90 %) or `full` (95–100 %)
         function preset(name: string): string {
             if (!BatteryCare.thresholdsSupported) return BatteryCare.thresholdsText()
             const t = BatteryCare.applyPreset(String(name ?? "").trim().toLowerCase())
-            return t ? `setting ${t.start}–${t.stop}%` : "presets: lifespan, balanced, full"
+            return t ? `setting ${t.start}–${t.stop}%` : "presets: lifespan, balanced, often, full"
         }
 
         /// Charge to 100 % this time, then put the thresholds back when it is full or the charger comes out

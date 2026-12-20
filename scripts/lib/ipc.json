@@ -654,10 +654,11 @@
      "args": [
       "name"
      ],
-     "description": "Set a preset: `lifespan` (50–60 %), `balanced` (75–80 %) or `full` (95–100 %)",
+     "description": "Set a preset: `lifespan` (50–60 %), `balanced` (75–80 %), `often` (85–90 %) or `full` (95–100 %)",
      "values": [
       "lifespan",
       "balanced",
+      "often",
       "full"
      ]
     },
