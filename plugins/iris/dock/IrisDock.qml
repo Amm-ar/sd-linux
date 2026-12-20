@@ -1365,7 +1365,7 @@ Item {
                                             const id = card.win?.niriWindowId
                                             if (CompositorService.isNiri && id !== undefined) {
                                                 if (MinimizedWindows.isMinimized(id)) MinimizedWindows.restore(id)
-                                                else NiriService.focusWindow(id)
+                                                else if (!IrisDockOrder.minimizeCurrent(card.win)) NiriService.focusWindow(id)
                                             } else card.win?.activate()
                                             IrisState.dockShown = false
                                             window.menuApp = null

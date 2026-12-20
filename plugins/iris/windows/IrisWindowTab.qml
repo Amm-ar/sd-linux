@@ -24,12 +24,27 @@ Variants {
         readonly property real shoulder: Math.round(8 * IrisStyle.density)
         readonly property real corner: Math.round(9 * IrisStyle.density)
 
-        onMarkChanged: { win.out = false; settle.restart() }
+        property real cornerX: win.shown ? win.shown.x + win.shown.width : 0
+        property real cornerY: win.shown ? win.shown.y : 0
+        // The same window resized or maximized: they go along with its corner, quicker than niri moves it as the news comes late.
+        property bool travels: false
+        onMarkChanged: {
+            if (win.out && win.spot && win.spot.id === win.shown?.id && win.spot.mode === win.shown.mode) {
+                win.travels = true
+                win.shown = win.spot
+                return
+            }
+            win.out = false
+            settle.restart()
+        }
+        Behavior on cornerX { enabled: win.travels; NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
+        Behavior on cornerY { enabled: win.travels; NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
         Component.onCompleted: settle.restart()
         Timer {
             id: settle
             interval: 320 // niri's own move takes about this long
             onTriggered: {
+                win.travels = false
                 win.shown = win.spot
                 win.out = win.spot !== null
             }
@@ -46,8 +61,8 @@ Variants {
         anchors { top: true; left: true }
         implicitWidth: row.implicitWidth + win.shoulder * 2 + 8
         implicitHeight: Math.max(18, Math.min(Math.round(21 * IrisStyle.density), IrisWindowSpot.gaps - 3))
-        margins.left: (win.shown?.x ?? 0) + (win.shown?.width ?? 0) - win.implicitWidth - 12 // clear of the rounded corner
-        margins.top: (win.shown?.y ?? 0) - win.implicitHeight
+        margins.left: Math.round(win.cornerX) - win.implicitWidth - 12 // clear of the rounded corner
+        margins.top: Math.round(win.cornerY) - win.implicitHeight
         mask: Region { item: win.out ? tab : null }
 
         Item {

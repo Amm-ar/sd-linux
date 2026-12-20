@@ -57,6 +57,14 @@ Singleton {
         else window.close()
     }
 
+    function minimizeCurrent(window: var): bool {
+        const id = window?.niriWindowId
+        // By its workspace: the windows list holds the keyboard, and no window is focused under it.
+        return CompositorService.isNiri && !NiriService.inOverview && id != null
+            && (NiriService.allWorkspaces ?? []).some(ws => ws.is_focused && ws.active_window_id === id)
+            && MinimizedWindows.minimize(id)
+    }
+
     function activate(app): bool {
         const windows = app.toplevels ?? []
         if (MinimizedWindows.countMinimizedForApp(app.appId) > 0) {
@@ -66,6 +74,8 @@ Singleton {
                 ? windows.findIndex(window => window.niriWindowId != null
                     && window.niriWindowId === (NiriService.activeWindow?.id ?? -1))
                 : windows.findIndex(window => window.activated)
+            // The only window, and already the one in use: it steps aside. In the overview a click goes to it.
+            if (windows.length === 1 && root.minimizeCurrent(windows[0])) return false
             const next = windows[(current + 1) % windows.length]
             if (CompositorService.isNiri && next.niriWindowId !== undefined)
                 NiriService.focusWindow(next.niriWindowId)

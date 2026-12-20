@@ -37,6 +37,14 @@ Singleton {
 
     function on(output: string): var { return root.wanted && !NiriService.inOverview ? root.places[output] ?? null : null }
 
+    // Maximized to the screen's edges, whatever the bar keeps.
+    function fills(output: string, window: var): bool {
+        const screen = Quickshell.screens.find(s => s.name === output)
+        if (!screen || !window?.layout?.tile_size || window.is_floating) return false
+        return window.layout.tile_size[0] >= screen.width - 1
+            - IrisFrame.reserve("left", GlobalStates.barOpen, output) - IrisFrame.reserve("right", GlobalStates.barOpen, output)
+    }
+
     // What the bar still has to show for the current window: everything, only minimize, or nothing.
     function leftToBar(output: string, appId: string): string {
         if (!root.wanted) return "all"

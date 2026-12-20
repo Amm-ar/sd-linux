@@ -1022,6 +1022,7 @@ Item {
             readonly property real pad: Math.round(8 * zones.d)
             readonly property bool buttons: !zones.vertical && CompositorService.isNiri && (Config.options?.iris?.bar?.windowButtons ?? true)
                 && current.ours.length > 0
+            readonly property bool filled: IrisWindowSpot.fills(zones.screenName, current.window)
             readonly property string ours: IrisWindowSpot.leftToBar(zones.screenName, String(current.window?.app_id ?? ""))
             readonly property real maxTitle: Math.round(Math.min(280 * zones.d, zones.length * (current.buttons ? 0.16 : 0.22)))
             implicitWidth: !current.window ? 0 : zones.vertical ? zones.pieceSize
@@ -1066,8 +1067,8 @@ Item {
                 }
                 WindowButton {
                     visible: current.ours === "all"
-                    glyph: "crop_square"
-                    name: Translation.tr("Maximize")
+                    glyph: current.filled ? "filter_none" : "crop_square"
+                    name: current.filled ? Translation.tr("Restore") : Translation.tr("Maximize")
                     light: current.light
                     onPressed: NiriService.maximizeWindow(current.window.id)
                 }
