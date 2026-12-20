@@ -160,6 +160,7 @@ cookies.txt
 # ── Temporary dev scripts ─────────────────────────────────────
 replace_yt_card.py
 test_*.py
+!tests/test_*.py
 debug_*.py
 
 # ── OS generated ──────────────────────────────────────────────
