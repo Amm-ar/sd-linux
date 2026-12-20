@@ -1373,7 +1373,7 @@ Item {
             id: bubbleHover
             cursorShape: Qt.PointingHandCursor
             onHoveredChanged: {
-                if (bubble.kind !== "controls" && bubble.kind !== "battery") return
+                if (bubble.kind !== "controls") return
                 if (bubbleHover.hovered) root.controlIntentSlot = bubble.slot
                 else if (root.controlIntentSlot === bubble.slot) root.controlIntentSlot = ""
             }
@@ -1629,7 +1629,7 @@ Item {
     readonly property var openGlyphs: ({ weather: "wb_sunny", notifications: "notifications", controls: "tune",
         sound: "volume_up", mic: "mic", tools: "timer", media: "play_circle", tray: "widgets",
         timer: "hourglass_top", record: "fiber_manual_record", app: "open_in_new",
-        network: "wifi", bluetooth: "bluetooth", vitals: "monitoring", workspaces: "grid_view",
+        network: "wifi", bluetooth: "bluetooth", battery: "battery_full", vitals: "monitoring", workspaces: "grid_view",
         updates: "deployed_code_update" })
     function openText(kind: string, slot: string): string {
         if (kind === "controls") return Translation.tr("Open Control Center")

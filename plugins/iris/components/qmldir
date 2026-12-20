@@ -73,6 +73,7 @@ IrisHeaderScrim 1.0 IrisHeaderScrim.qml
 IrisHeaderFade 1.0 IrisHeaderFade.qml
 IrisPosterCard 1.0 IrisPosterCard.qml
 IrisBatteryMark 1.0 IrisBatteryMark.qml
+IrisBatteryPanel 1.0 IrisBatteryPanel.qml
 IrisSquircle 1.0 IrisSquircle.qml
 IrisSkin 1.0 IrisSkin.qml
 IrisDesignProof 1.0 IrisDesignProof.qml

@@ -53,6 +53,7 @@ Item {
         case "visualizer": return "transparent"
         case "network": return IrisStyle.identity.blue
         case "bluetooth": return IrisStyle.identity.sky
+        case "battery": return IrisStyle.identity.green
         case "vitals": return IrisStyle.identity.teal
         case "workspaces": return IrisStyle.identity.purple
         case "updates": return IrisStyle.secondaryAccent
@@ -85,6 +86,7 @@ Item {
             case "visualizer": return mediaCard
             case "network": return networkCard
             case "bluetooth": return bluetoothCard
+            case "battery": return batteryCard
             case "vitals": return vitalsCard
             case "workspaces": return workspacesCard
             case "updates": return updatesCard
@@ -369,6 +371,35 @@ Item {
         }
     }
 
+    Component {
+        id: batteryCard
+        ColumnLayout {
+            id: batteryBody
+            spacing: 10 * root.d
+            function span(seconds: real): string {
+                const minutes = Math.round(seconds / 60), h = Math.floor(minutes / 60), m = minutes % 60
+                return h > 0 ? Translation.tr("%1h %2m").arg(h).arg(String(m).padStart(2, "0")) : Translation.tr("%1m").arg(m)
+            }
+            CardHeader {
+                glyph: Battery.isCharging ? "battery_charging_full" : Battery.isLow ? "battery_alert" : "battery_full"
+                tint: Battery.isLow && !Battery.isPluggedIn ? IrisStyle.danger : IrisStyle.identity.green
+                title: Translation.tr("Battery") + ` ${Math.round(Battery.percentage * 100)}%`
+                detail: Battery.isCharging ? (Battery.timeToFull > 60 ? Translation.tr("Full in %1").arg(batteryBody.span(Battery.timeToFull)) : Translation.tr("Charging"))
+                    : Battery.isPluggedIn ? Translation.tr("Plugged in")
+                    : Battery.timeToEmpty > 60 ? Translation.tr("%1 left").arg(batteryBody.span(Battery.timeToEmpty)) : Translation.tr("On battery")
+                IrisIconButton {
+                    visible: Plugins.has("battery_care")
+                    materialIcon: "tune"
+                    Accessible.name: Translation.tr("All battery options")
+                    onClicked: { root.close(); Quickshell.execDetached([Directories.inir, "battery-care", "open"]) }
+                }
+            }
+            IrisBatteryPanel {
+                rowRadius: root.listRadius
+                Layout.fillWidth: true
+            }
+        }
+    }
     Component {
         id: networkCard
         ColumnLayout {
