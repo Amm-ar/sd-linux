@@ -20,7 +20,7 @@ if [ -f "$home/.face" ]; then
 fi
 # fonts for the login screen
 install -d /usr/local/share/fonts/sd-linux
-for f in "$here"/fonts/ibm-plex-sans-arabic/*.ttf "$home"/.local/share/fonts/sd-linux/Inter-*.ttf; do [ -f "$f" ] && install -m 644 "$f" /usr/local/share/fonts/sd-linux/; done
+for f in "$here"/fonts/ibm-plex-sans-arabic/*.ttf "$here"/fonts/inter/*.ttf; do [ -f "$f" ] && install -m 644 "$f" /usr/local/share/fonts/sd-linux/; done
 fc-cache -f /usr/local/share/fonts/sd-linux >/dev/null 2>&1 || true
 # the theme in use (after inir's own 99-inir-theme.conf, so it wins; that file stays as the way back)
 printf '[Theme]\nCurrent=sd-mac\n' > /etc/sddm.conf.d/99-sd-mac.conf

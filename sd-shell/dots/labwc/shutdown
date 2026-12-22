@@ -1,0 +1,2 @@
+# sd-linux: run by labwc as it exits.
+systemctl --user stop labwc-session.target

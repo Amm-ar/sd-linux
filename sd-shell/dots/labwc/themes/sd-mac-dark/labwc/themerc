@@ -1,0 +1,39 @@
+# sd-linux: dark title bars with traffic lights, in the manner of macOS.
+border.width: 1
+window.titlebar.padding.width: 4
+window.titlebar.padding.height: 0
+window.button.width: 20
+window.button.height: 28
+window.button.spacing: 0
+
+window.active.title.bg.color: #323234
+window.inactive.title.bg.color: #262628
+window.active.border.color: #48484a
+window.inactive.border.color: #3a3a3c
+window.active.label.text.color: #e8e8ea
+window.inactive.label.text.color: #8e8e93
+window.label.text.justify: center
+
+window.active.shadow.size: 40
+window.inactive.shadow.size: 22
+window.active.shadow.color: #00000060
+window.inactive.shadow.color: #00000040
+
+menu.overlap.x: 0
+menu.width.min: 180
+menu.items.bg.color: #2c2c2e
+menu.items.text.color: #e8e8ea
+menu.items.active.bg.color: #0a84ff
+menu.items.active.text.color: #ffffff
+menu.items.padding.x: 10
+menu.items.padding.y: 5
+menu.separator.color: #48484a
+menu.title.bg.color: #2c2c2e
+menu.title.text.color: #e8e8ea
+menu.border.color: #48484a
+
+osd.bg.color: #2c2c2e
+osd.border.color: #48484a
+osd.label.text.color: #e8e8ea
+osd.window-switcher.width: 50%
+osd.window-switcher.item.active.border.width: 2

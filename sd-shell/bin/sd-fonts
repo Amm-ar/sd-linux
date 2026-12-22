@@ -6,8 +6,8 @@ here=$(dirname "$(readlink -f "$0")")/..
 data=${XDG_DATA_HOME:-$HOME/.local/share}; config=${XDG_CONFIG_HOME:-$HOME/.config}
 dest="$data/fonts/sd-linux"; mkdir -p "$dest"
 cp -u "$here"/fonts/ibm-plex-sans-arabic/*.ttf "$here"/fonts/ibm-plex-sans-arabic/OFL.txt "$dest/" 2>/dev/null || true
-# Inter: kept here too, wherever it came from (inir put it in fonts/inir/inter)
-for f in "$data"/fonts/inir/inter/Inter-*.ttf "$data"/fonts/inir/inter/InterDisplay-*.ttf; do [ -f "$f" ] && cp -u "$f" "$dest/"; done
+cp -u "$here"/fonts/inter/*.ttf "$dest/" 2>/dev/null || true
+cp -u "$here"/fonts/inter/OFL.txt "$dest/Inter-OFL.txt" 2>/dev/null || true
 mkdir -p "$config/fontconfig/conf.d"
 cat > "$config/fontconfig/conf.d/60-sd-linux-fonts.conf" <<'X'
 <?xml version="1.0"?>
