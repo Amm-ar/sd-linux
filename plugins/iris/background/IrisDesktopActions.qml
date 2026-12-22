@@ -30,6 +30,9 @@ Singleton {
             } },
         { id: "customize", group: 0, label: Translation.tr("Customize iRiS"), glyph: "palette", tint: "purple",
             run: screen => IrisState.openCustomize("") },
+        // A Mac's desktop menu: the wallpaper picker, without the preview's picture.
+        { id: "changeWallpaper", group: 0, label: Translation.tr("Change Wallpaper…"), glyph: "wallpaper", tint: "pink",
+            run: screen => { GlobalStates.wallpaperSelectorTargetMonitor = screen; GlobalActions.runLauncher(["wallpaperSelector", "toggle"]) } },
         { id: "nextWallpaper", group: 0, label: Translation.tr("Next wallpaper"), glyph: "shuffle", tint: "pink",
             run: screen => Wallpapers.nextWallpaper(Appearance.m3colors.darkmode, screen) },
         { id: "screenshot", group: 1, label: Translation.tr("Screenshot"), glyph: "screenshot_region", tint: "blue",

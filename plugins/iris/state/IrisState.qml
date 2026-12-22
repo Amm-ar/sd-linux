@@ -48,7 +48,7 @@ Singleton {
         "performance.lowPower", "background.effects.enableBlur", "iris.appearance.glass.mode", "iris.appearance.glass.tint",
         "background.widgets.clock.enable", "iris.bar.batteryInline", "iris.dock.gap",
         "iris.notifications.position", "iris.appearance.places.notifications", "iris.appearance.morph",
-        "iris.appearance.theme.openTime", "iris.desktopMenu.wallpaper", "iris.appearance.design"]
+        "iris.appearance.theme.openTime", "iris.desktopMenu.wallpaper", "iris.appearance.design", "iris.desktopMenu.items"]
     readonly property var macLook: ({
         "iris.bar.layout": "menubar", "iris.bar.strip": "band", "iris.bar.notch": false, "iris.bar.height": 32,
         "iris.bar.composition": "unified", "iris.bar.fullStart": ["system", "window"], "iris.bar.fullCenter": ["island"],
@@ -64,7 +64,8 @@ Singleton {
         "iris.notifications.position": "topRight", "iris.appearance.places.notifications": "apple",
         // Crisp and quick, as a Mac's menus and panels; its desktop menu has no wallpaper picture.
         "iris.appearance.morph": "snap", "iris.appearance.theme.openTime": 80, "iris.desktopMenu.wallpaper": false,
-        "iris.appearance.design": "macos" // Apple's system colours, light and dark
+        "iris.appearance.design": "macos", // Apple's system colours, light and dark
+        "iris.desktopMenu.items": ["changeWallpaper", "widgets"] // a Mac's desktop menu: no Customize, no power
     })
     property bool _lookSet: false
     readonly property bool _lookCanSet: root.worn && Config.ready && CompositorService.compositor.length > 0
