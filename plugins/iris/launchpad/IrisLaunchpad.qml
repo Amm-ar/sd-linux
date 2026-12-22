@@ -53,6 +53,16 @@ PanelWindow {
         AppSearch.launchEntry(entry)
         root.close()
     }
+    // An app carried out of the grid: put on the Dock where it is let go below this window.
+    property var carried: null
+    property real carriedSize: 64
+    property point carriedAt: Qt.point(0, 0)
+    function pin(entry): void {
+        const id = String(entry?.id ?? "")
+        if (id.length === 0) return
+        const pinned = Array.from(Config.options?.apps?.pinned ?? []).map(p => String(p).toLowerCase())
+        if (!pinned.includes(id.toLowerCase())) TaskbarApps.togglePin(id)
+    }
     function turn(by: int): void {
         pager.currentIndex = Math.max(0, Math.min(root.pages - 1, pager.currentIndex + by))
     }
@@ -186,7 +196,25 @@ PanelWindow {
                             height: grid.cellH
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: root.launch(cell.modelData)
+                            preventStealing: true
+                            // Dragged, its copy follows the pointer; let go over the Dock (below this window) it is pinned.
+                            property point pressAt: Qt.point(0, 0)
+                            property bool dragged: false
+                            onPressed: mouse => { cell.pressAt = Qt.point(mouse.x, mouse.y); cell.dragged = false }
+                            onPositionChanged: mouse => {
+                                if (!cell.pressed) return
+                                if (!cell.dragged && Math.hypot(mouse.x - cell.pressAt.x, mouse.y - cell.pressAt.y) < 8 * root.d) return
+                                if (!cell.dragged) { cell.dragged = true; root.carried = cell.modelData; root.carriedSize = cell.iconSize }
+                                root.carriedAt = cell.mapToItem(stage, mouse.x, mouse.y)
+                            }
+                            onReleased: mouse => {
+                                if (!cell.dragged) return
+                                const at = cell.mapToItem(stage, mouse.x, mouse.y)
+                                if (at.y >= stage.height) root.pin(cell.modelData)
+                                root.carried = null
+                            }
+                            onCanceled: { cell.dragged = false; root.carried = null }
+                            onClicked: if (!cell.dragged) root.launch(cell.modelData)
                             Accessible.role: Accessible.Button
                             Accessible.name: String(cell.modelData?.name ?? "")
                             readonly property real iconSize: Math.round(Math.min(grid.cellW * 0.55, grid.cellH * 0.6, 88 * root.d))
@@ -198,7 +226,7 @@ PanelWindow {
                                 fallback: "application-x-executable"
                                 iconSize: cell.iconSize
                                 scale: cell.pressed ? 0.9 : 1
-                                opacity: cell.pressed ? 0.7 : 1
+                                opacity: root.carried === cell.modelData ? 0.25 : cell.pressed ? 0.7 : 1
                                 Behavior on scale { NumberAnimation { duration: IrisStyle.duration(90) } }
                             }
                             Text {
@@ -245,6 +273,17 @@ PanelWindow {
             color: "#ccffffff"
             font.family: IrisStyle.fontMain
             font.pixelSize: IrisStyle.typeTitle
+        }
+
+        // The app being carried, under the pointer
+        SmartAppIcon {
+            visible: root.carried !== null
+            z: 50
+            x: Math.round(root.carriedAt.x - width / 2)
+            y: Math.round(root.carriedAt.y - height / 2)
+            icon: String(root.carried?.icon ?? "")
+            fallback: "application-x-executable"
+            iconSize: root.carriedSize
         }
 
         // Where you are among the pages
