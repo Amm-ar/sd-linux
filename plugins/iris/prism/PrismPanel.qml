@@ -26,6 +26,8 @@ Item {
     property string flashPath: ""
     // Hosted as a window: square corners (the compositor rounds a window), the keys act on the window.
     property bool windowed: false
+    // A window under labwc wears a Mac's title bar with its own lights: these keys would say the same twice.
+    readonly property bool titled: root.windowed && CompositorService.isLabwc
     visible: root.active || (!root.windowed && root.opacity > 0)
     // Under Glass the overlay lends the blurred wallpaper and where the panel lies on it.
     property Item backdrop: null
@@ -712,6 +714,7 @@ Item {
                 onClicked: root.toggleAside()
             }
             PrismRound {
+                visible: !root.titled
                 ghost: true
                 glyph: root.windowed ? "picture_in_picture_center" : "open_in_new"
                 glyphSize: PrismTheme.dp(17)
@@ -720,7 +723,7 @@ Item {
                 onClicked: root.switchHost()
             }
             PrismRound {
-                visible: root.windowed
+                visible: root.windowed && !root.titled
                 ghost: true
                 glyph: "remove"
                 glyphSize: PrismTheme.dp(17)
@@ -729,6 +732,7 @@ Item {
                 onClicked: root.minimizeRequested()
             }
             PrismRound {
+                visible: !root.titled
                 ghost: true
                 glyph: root.windowed || !PrismState.wide ? "open_in_full" : "close_fullscreen"
                 glyphSize: PrismTheme.dp(16)
@@ -737,6 +741,7 @@ Item {
                 onClicked: root.windowed ? root.growRequested() : (PrismState.wide = !PrismState.wide)
             }
             PrismRound {
+                visible: !root.titled
                 ghost: true
                 glyph: "close"
                 glyphSize: PrismTheme.dp(18)

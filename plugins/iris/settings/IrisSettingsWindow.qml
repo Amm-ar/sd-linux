@@ -26,7 +26,8 @@ FloatingWindow {
 
     readonly property var niriWindow: {
         const list = NiriService.windows ?? []
-        return list.find(w => w.title === root.title && w.pid === Quickshell.processId) ?? null
+        // labwc's window list carries no process id: the title alone there.
+        return list.find(w => w.title === root.title && (w.pid === Quickshell.processId || CompositorService.isLabwc && w.pid === null)) ?? null
     }
     Binding {
         target: GlobalStates

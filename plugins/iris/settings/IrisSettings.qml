@@ -29,6 +29,8 @@ Item {
     readonly property string irisPlace: "settings"
     // Hosted by IrisSettingsOverlay (a layer over the desktop) or IrisSettingsWindow (a Niri window).
     property bool windowed: false
+    // A window under labwc wears a Mac's title bar: its own buttons there would say the same twice.
+    readonly property bool titled: root.windowed && CompositorService.isLabwc
     visible: GlobalStates.settingsOverlayOpen || (!root.windowed && frame.progress > 0)
     readonly property bool active: GlobalStates.settingsOverlayOpen && root.visible
     readonly property alias frame: frame
@@ -1258,7 +1260,7 @@ Item {
                     }
                     // Classic's way back to the layouts.
                     Layouts.LayoutSwitch {
-                        visible: !root.sceneDesigned
+                        visible: !root.sceneDesigned && !root.titled
                         host: root
                         voice: ""
                         compact: true
@@ -1266,18 +1268,20 @@ Item {
                     // The design key: one press between today's Settings and v2.33's, every page and option kept.
                     IrisIconButton {
                         objectName: "settingsDesignKey"
-                        visible: !root.sceneDesigned && IrisDesign.skin("settingsPage").length === 0
+                        visible: !root.sceneDesigned && !root.titled && IrisDesign.skin("settingsPage").length === 0
                         materialIcon: "history"
                         selected: IrisStyle.settingsOriginal
                         onClicked: Config.setNestedValue("iris.appearance.settingsOriginal", !IrisStyle.settingsOriginal)
                         Accessible.name: IrisStyle.settingsOriginal ? Translation.tr("Use the current design") : Translation.tr("Use the original design (v2.33)")
                     }
                     IrisIconButton {
+                        visible: !root.titled
                         materialIcon: root.windowed ? "layers" : "web_asset"
                         onClicked: root.switchHost()
                         Accessible.name: root.windowed ? Translation.tr("Open over the desktop") : Translation.tr("Open as a window")
                     }
                     IrisIconButton {
+                        visible: !root.titled
                         materialIcon: "close"
                         onClicked: GlobalStates.settingsOverlayOpen = false
                         Accessible.name: Translation.tr("Close settings")
