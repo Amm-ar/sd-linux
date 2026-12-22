@@ -4,7 +4,7 @@
 <labwc_config>
   <core>
     <decoration>server</decoration>
-    <gap>6</gap>
+    <gap>0</gap> <!-- a zoomed window meets the bar and the Dock, as on a Mac -->
   </core>
 
   <placement><policy>cascade</policy><cascadeOffset x="28" y="28" /></placement>

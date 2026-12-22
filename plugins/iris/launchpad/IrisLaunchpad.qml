@@ -11,6 +11,7 @@ import qs.modules.common.widgets
 import qs.modules.iris.style
 import qs.modules.iris.state
 import qs.modules.iris.pieces
+import qs.modules.iris.frame
 
 // Every app on pages, as a Mac's Launchpad: the wallpaper blurred behind, a search field on top, a grid of 7 by 5 a
 // page, pages turned by the wheel, a swipe or the arrows, dots for where you are. A click opens an app; Esc, a click
@@ -20,9 +21,12 @@ PanelWindow {
 
     screen: Quickshell.screens.find(s => s.name === (GlobalStates.focusedScreen?.name ?? "")) ?? Quickshell.screens[0]
     color: "transparent"
-    // Between the menu bar and the Dock, as a Mac's: both stay in sight and take their own clicks (a layer that went
-    // away under a still pointer handed labwc no pointer back, so the Dock's button could not open it again).
-    exclusionMode: ExclusionMode.Normal
+    // Over the menu bar too, but never the Dock, as a Mac's: the Dock stays in sight and takes its own clicks (a layer
+    // that went away under a still pointer handed labwc no pointer back, so the Dock's button could not open it again).
+    exclusionMode: ExclusionMode.Ignore
+    margins.bottom: IrisFrame.dockEdge === "bottom" ? Math.round(IrisFrame.band + IrisFrame.dockVisualDepth) : 0
+    margins.left: IrisFrame.dockEdge === "left" ? Math.round(IrisFrame.band + IrisFrame.dockVisualDepth) : 0
+    margins.right: IrisFrame.dockEdge === "right" ? Math.round(IrisFrame.band + IrisFrame.dockVisualDepth) : 0
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell:iris-launchpad"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
@@ -95,7 +99,7 @@ PanelWindow {
         Rectangle {
             id: field
             anchors.horizontalCenter: parent.horizontalCenter
-            y: Math.round(28 * root.d)
+            y: Math.round(44 * root.d)
             width: Math.round(240 * root.d)
             height: Math.round(30 * root.d)
             radius: Math.round(8 * root.d)

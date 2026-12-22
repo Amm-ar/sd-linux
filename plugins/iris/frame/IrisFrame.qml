@@ -188,7 +188,8 @@ QtObject {
     readonly property real dockIcon: root.rail ? root.railIcon
         : Math.max(28, Math.min(64, Number(root.dock?.iconSize ?? 40))) * root.d
     readonly property real dockBand: root.dockIcon + 18 * root.d
-    readonly property real dockMargin: root.rail || Boolean(root.dock?.notch ?? false) ? 0 : 10 * root.d
+    // The Dock's own air from its edge (iris.dock.gap): windows reaching to it stop at the Dock, not short of it.
+    readonly property real dockMargin: root.rail || Boolean(root.dock?.notch ?? false) ? 0 : Math.max(0, Math.min(40, Number(root.dock?.gap ?? 10))) * root.d
     readonly property real dockVisualDepth: root.rail ? root.dockBand
         : (root.dock?.enable ?? true) && !(root.dock?.autoHide ?? false) ? root.dockBand + root.dockMargin : 0
     readonly property real dockDepth: root.rail ? root.dockBand
