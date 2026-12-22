@@ -94,7 +94,17 @@ M
     ln -s inir "$H/.config/illogical-impulse"
     mkdir -p "$H/.local/state/quickshell/user"; cp -r "$HOME/.local/state/quickshell/user/generated" "$H/.local/state/quickshell/user/"
     echo done > "$H/.local/state/quickshell/user/first_run.txt"
-    for d in fonts icons; do [ -e "$HOME/.local/share/$d" ] && ln -s "$HOME/.local/share/$d" "$H/.local/share/$d"; done
+    # Fonts and icons are seen, never written: folders of its own, each real entry linked in one by one (the shell's own
+    # font folders left out: it links its bundled fonts there, and through a link to the real folder that rewrote the real
+    # ones into this display's temporary copy, broken once it was gone).
+    for d in fonts icons; do
+        mkdir -p "$H/.local/share/$d"
+        for e in "$HOME/.local/share/$d"/*; do
+            [ -e "$e" ] || continue
+            case "$d/$(basename "$e")" in fonts/inir|fonts/inir-*) continue ;; esac
+            ln -s "$e" "$H/.local/share/$d/$(basename "$e")"
+        done
+    done
     for d in accel runtime cli; do [ -e "$HOME/.local/share/inir/$d" ] && ln -s "$HOME/.local/share/inir/$d" "$H/.local/share/inir/$d"; done
     printf 'hotkey-overlay { skip-at-startup; }\nlayout { gaps 16; }\nprefer-no-csd\n' > "$H/.config/niri/config.kdl"
     for n in $(seq 90 120); do [ -e "/tmp/.X11-unix/X$n" ] || break; done

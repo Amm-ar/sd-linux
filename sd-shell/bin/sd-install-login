@@ -1,0 +1,27 @@
+#!/bin/sh
+# sd-install-login USER — as root: the macOS login screen (SDDM theme sd-mac), the user's picture where SDDM finds it,
+# and the fonts it needs, system-wide. SDDM picks it up at the next login; it is never restarted here.
+set -eu
+[ "$(id -u)" = 0 ] || { echo "run as root" >&2; exit 1; }
+user=${1:?user}
+here=$(dirname "$(readlink -f "$0")")/..
+home=$(getent passwd "$user" | cut -d: -f6)
+# the theme, its background the user's wallpaper
+install -d /usr/share/sddm/themes/sd-mac
+install -m 644 "$here"/sddm/sd-mac/Main.qml "$here"/sddm/sd-mac/metadata.desktop "$here"/sddm/sd-mac/theme.conf /usr/share/sddm/themes/sd-mac/
+[ -f "$here/sddm/sd-mac/background.jpg" ] && install -m 644 "$here/sddm/sd-mac/background.jpg" /usr/share/sddm/themes/sd-mac/background.jpg
+# the user's picture (their home is private): AccountsService's copy
+if [ -f "$home/.face" ]; then
+    install -d -m 775 /var/lib/AccountsService/icons /var/lib/AccountsService/users
+    install -m 644 "$home/.face" "/var/lib/AccountsService/icons/$user"
+    f="/var/lib/AccountsService/users/$user"
+    [ -f "$f" ] || printf '[User]\nSystemAccount=false\n' > "$f"
+    grep -q '^Icon=' "$f" && sed -i "s|^Icon=.*|Icon=/var/lib/AccountsService/icons/$user|" "$f" || printf 'Icon=/var/lib/AccountsService/icons/%s\n' "$user" >> "$f"
+fi
+# fonts for the login screen
+install -d /usr/local/share/fonts/sd-linux
+for f in "$here"/fonts/ibm-plex-sans-arabic/*.ttf "$home"/.local/share/fonts/sd-linux/Inter-*.ttf; do [ -f "$f" ] && install -m 644 "$f" /usr/local/share/fonts/sd-linux/; done
+fc-cache -f /usr/local/share/fonts/sd-linux >/dev/null 2>&1 || true
+# the theme in use (after inir's own 99-inir-theme.conf, so it wins; that file stays as the way back)
+printf '[Theme]\nCurrent=sd-mac\n' > /etc/sddm.conf.d/99-sd-mac.conf
+echo "login screen: sd-mac"

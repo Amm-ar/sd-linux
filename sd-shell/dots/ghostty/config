@@ -12,3 +12,5 @@ confirm-close-surface = false
 shell-integration-features = no-cursor
 mouse-hide-while-typing = true
 copy-on-select = false
+# the shell kitty used too
+command = /usr/bin/fish
