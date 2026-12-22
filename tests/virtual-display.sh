@@ -111,7 +111,7 @@ M
     echo "$WM" > "$B/wm"
     if [ "$WM" = labwc ]; then
         mkdir -p "$H/.config/labwc" "$H/.local/share/themes"; cp "$REPO"/defaults/labwc/{rc.xml,environment} "$H/.config/labwc/"
-        cp -r "$REPO/defaults/labwc/themes/sd-mac" "$H/.local/share/themes/" # its autostart would reach the real session
+        cp -r "$REPO"/defaults/labwc/themes/sd-mac-{dark,light} "$H/.local/share/themes/"; ln -s sd-mac-dark "$H/.local/share/themes/sd-mac" # its autostart would reach the real session
         start_inside labwc env -u QT_QPA_PLATFORM DISPLAY=":$n" WLR_BACKENDS=x11 WLR_RENDERER=pixman labwc
         for _ in $(seq 20); do sleep 0.5; ls "$R"/wayland-[0-9] >/dev/null 2>&1 && break; done; sleep 1
     else

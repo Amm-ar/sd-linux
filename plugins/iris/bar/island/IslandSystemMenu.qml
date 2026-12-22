@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Io
 import qs
@@ -31,7 +32,8 @@ MouseArea {
     readonly property string logo: root.debian ? "/usr/share/desktop-base/debian-logos/logo.svg" : "distributor-logo"
     FileView { path: "/usr/share/desktop-base/debian-logos/logo.svg"; printErrors: false; onLoaded: root.debian = true }
 
-    implicitWidth: vertical ? size : Math.round(size * 1.1)
+    // Hugs the logo, as a Mac's Apple menu sits near the screen's corner.
+    implicitWidth: vertical ? size : Math.round(face + 10 * d)
     implicitHeight: size
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
@@ -65,21 +67,47 @@ MouseArea {
 
     Rectangle {
         anchors.centerIn: parent
-        width: Math.round(root.size * 0.9)
+        width: root.width
         height: Math.round(root.size * 0.8)
         radius: Math.round(6 * root.d)
         color: IrisStyle.fillHoverOf(root.light ? IrisStyle.inkOnLight : IrisStyle.text)
         opacity: root.containsMouse || menu.active ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
     }
-    SmartAppIcon {
+    readonly property color ink: root.light ? IrisStyle.inkOnLight : IrisStyle.text
+    readonly property int logoSize: Math.round(root.face)
+    // The swirl cut out of the text's colour: its own file is near white, unreadable on a light bar.
+    Image {
+        id: logoImage
+        visible: false
         anchors.centerIn: parent
-        // Debian's swirl from desktop-base (every Debian has it), else the theme's own.
-        icon: root.logo
+        width: root.logoSize
+        height: root.logoSize
+        source: root.debian ? "file://" + root.logo : ""
+        sourceSize: Qt.size(root.logoSize * 2, root.logoSize * 2)
+        fillMode: Image.PreserveAspectFit
+        layer.enabled: root.debian
+    }
+    Rectangle {
+        visible: root.debian
+        anchors.fill: logoImage
+        color: root.ink
+        layer.enabled: root.debian
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: logoImage
+            maskThresholdMin: 0.3
+            maskSpreadAtMin: 0.4
+        }
+    }
+    SmartAppIcon {
+        visible: !root.debian
+        anchors.centerIn: parent
+        icon: "distributor-logo"
         fallback: "start-here"
-        iconSize: Math.round(root.face)
+        iconSize: root.logoSize
         monochrome: true
-        color: root.light ? IrisStyle.inkOnLight : IrisStyle.text
+        color: root.ink
     }
     IrisDesktopMenu {
         id: menu

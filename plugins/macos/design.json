@@ -1,0 +1,26 @@
+{
+    "$schema": "../iris/designs/design.schema.json",
+    "tokens": {
+        "colour": {
+            "schemes": ["dark", "light"],
+            "roles": {
+                "light": {
+                    "surface": "#ececec", "surfaceHigh": "#f6f6f6", "surfaceHighest": "#ffffff",
+                    "text": "#1d1d1f", "textSecondary": "#6e6e73", "textTertiary": "#a1a1a6",
+                    "accent": "#007aff", "onAccent": "#ffffff", "accentFill": "#007aff", "onAccentFill": "#ffffff",
+                    "highlight": "#007aff",
+                    "success": "#28a745", "warning": "#c76e00", "danger": "#d70015", "dangerFill": "#ff3b30", "onDangerFill": "#ffffff"
+                },
+                "dark": {
+                    "surface": "#1e1e1e", "surfaceHigh": "#2c2c2e", "surfaceHighest": "#3a3a3c",
+                    "text": "#f5f5f7", "textSecondary": "#a1a1a6", "textTertiary": "#6e6e73",
+                    "accent": "#0a84ff", "onAccent": "#ffffff", "accentFill": "#0a84ff", "onAccentFill": "#ffffff",
+                    "highlight": "#0a84ff",
+                    "success": "#30d158", "warning": "#ff9f0a", "danger": "#ff453a", "dangerFill": "#ff453a", "onDangerFill": "#ffffff"
+                }
+            }
+        },
+        "type": { "text": "Inter", "title": "Inter", "numbers": "Inter", "mono": "JetBrains Mono" },
+        "motion": { "morph": "snap" }
+    }
+}

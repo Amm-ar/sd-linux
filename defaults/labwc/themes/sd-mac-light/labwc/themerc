@@ -1,0 +1,39 @@
+# sd-linux: light title bars with traffic lights, in the manner of macOS.
+border.width: 1
+window.titlebar.padding.width: 4
+window.titlebar.padding.height: 0
+window.button.width: 20
+window.button.height: 28
+window.button.spacing: 0
+
+window.active.title.bg.color: #e8e8e8
+window.inactive.title.bg.color: #f6f6f6
+window.active.border.color: #c8c8c8
+window.inactive.border.color: #d8d8d8
+window.active.label.text.color: #262626
+window.inactive.label.text.color: #a8a8ad
+window.label.text.justify: center
+
+window.active.shadow.size: 40
+window.inactive.shadow.size: 22
+window.active.shadow.color: #00000040
+window.inactive.shadow.color: #00000028
+
+menu.overlap.x: 0
+menu.width.min: 180
+menu.items.bg.color: #f6f6f6
+menu.items.text.color: #1d1d1f
+menu.items.active.bg.color: #007aff
+menu.items.active.text.color: #ffffff
+menu.items.padding.x: 10
+menu.items.padding.y: 5
+menu.separator.color: #d1d1d6
+menu.title.bg.color: #f6f6f6
+menu.title.text.color: #1d1d1f
+menu.border.color: #d1d1d6
+
+osd.bg.color: #f6f6f6
+osd.border.color: #d1d1d6
+osd.label.text.color: #1d1d1f
+osd.window-switcher.width: 50%
+osd.window-switcher.item.active.border.width: 2

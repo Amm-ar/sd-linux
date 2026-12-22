@@ -1397,7 +1397,12 @@ Item {
             pageIntentExpiry.stop()
             if (root.pointerOnIsland) root.hoverArmed = false
         }
-        else root.wheelHold = false
+        else {
+            root.wheelHold = false
+            // One panel from the bar at a time, as a menu bar's: a page opened by a click puts the Control Center away.
+            if (root.pinned && root.page !== "controls" && !root.controlsInIsland && GlobalStates.controlPanelOpen)
+                GlobalStates.controlPanelOpen = false
+        }
         if (root.expanded && root.focusedOutput) IrisState.bubbleCard = null
     }
     onVisualExpandedChanged: root.flyParts()
@@ -1420,7 +1425,8 @@ Item {
     property Item heroClock: null
     readonly property Item restingCover: IrisStyle.cluster && leftSatellite.shown ? null
         : root.compactMode === "media" && !root.vertical ? wingCover : null
-    readonly property Item restingClock: root.vertical ? null : root.compactMode === "clock" ? clusterClock
+    // None while the bar shows the time itself (its heart hidden): a clock flying in from the middle came from nowhere.
+    readonly property Item restingClock: root.vertical || !root.heartShown ? null : root.compactMode === "clock" ? clusterClock
         : root.compactMode === "idle" || root.haloWings ? idleClock : null
     function flyParts(): void {
         // Only the arrival flies: closing, the part rides the shape home, and a
@@ -1510,6 +1516,8 @@ Item {
             if (GlobalStates.searchOpen) root.expanded = false
         }
         function onControlPanelOpenChanged(): void {
+            // One panel from the bar at a time: the Control Center puts away a page opened by a click.
+            if (GlobalStates.controlPanelOpen && root.expanded && root.pinned && root.page !== "controls") root.expanded = false
             if (IrisState.morphOwner === "stage") return
             if (root.controlsInIsland) {
                 if (!root.focusedOutput) return

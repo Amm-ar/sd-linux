@@ -1,0 +1,10 @@
+{
+    "id": "macos",
+    "kind": "design",
+    "families": ["iris"],
+    "name": "macOS",
+    "summary": "Apple's system colours in light and dark, solid surfaces, Inter type and quick motion",
+    "icon": "desktop_mac",
+    "version": "1.0.0",
+    "provides": "modules/macos"
+}

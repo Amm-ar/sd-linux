@@ -69,7 +69,8 @@ Item {
     readonly property bool strip: zones.lane < zones.height - 0.5
     readonly property real pieceSize: Math.round(zones.thickness)
     readonly property real faceBox: Math.min(zones.pieceSize, Math.round(32 * zones.d))
-    readonly property real endInset: Math.round(10 * zones.d)
+    // A menu bar keeps its ends near the corners, as a Mac's: its logo and its clock sit close to the edges.
+    readonly property real endInset: Math.round((zones.menuBar && !zones.clear ? 2 : 10) * zones.d)
     readonly property real gap: Math.round(6 * zones.d)
     readonly property real length: zones.vertical ? zones.height : zones.width
     // The tray remains one usable piece when its individual apps would squeeze the live heart.
@@ -1115,7 +1116,10 @@ Item {
                     if (zones.island.expanded && zones.island.page === "desktop") {
                         zones.island.pinned = false
                         zones.island.expanded = false
-                    } else zones.island.openPage("desktop", true, time)
+                    } else {
+                        GlobalStates.controlPanelOpen = false // one panel from the bar at a time
+                        zones.island.openPage("desktop", true, time)
+                    }
                 }
             }
             Accessible.role: Accessible.Button

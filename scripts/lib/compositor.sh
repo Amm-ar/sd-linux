@@ -212,6 +212,7 @@ compositor_sync_hyprland_from_niri() {
 # labwc, the macOS-style session: its rc.xml, environment, autostart and shutdown into ~/.config/labwc, the sd-mac
 # title-bar theme into ~/.local/share/themes and labwc-session.target into the user manager. A file the person has
 # changed is kept, ours lands beside it as NAME.new. Nothing happens without labwc installed.
+# The sd-mac theme has a dark and a light side; the shell switches between them.
 compositor_install_labwc() {
     local src="$1" config="${XDG_CONFIG_HOME:-$HOME/.config}" data="${XDG_DATA_HOME:-$HOME/.local/share}" name dest
     command -v labwc >/dev/null 2>&1 && [[ -f "$src/rc.xml" ]] || return 0
@@ -224,8 +225,12 @@ compositor_install_labwc() {
             install -m 644 "$src/$name" "$dest" || return 1
         fi
     done
-    rm -rf "$data/themes/sd-mac.part" && cp -r "$src/themes/sd-mac" "$data/themes/sd-mac.part" \
-        && rm -rf "$data/themes/sd-mac" && mv "$data/themes/sd-mac.part" "$data/themes/sd-mac" || return 1
+    for name in sd-mac-dark sd-mac-light; do
+        rm -rf "$data/themes/$name.part" && cp -r "$src/themes/$name" "$data/themes/$name.part" \
+            && rm -rf "$data/themes/$name" && mv "$data/themes/$name.part" "$data/themes/$name" || return 1
+    done
+    # sd-mac is a link to the side the shell's scheme picks (scripts/apps/inir-mac-appearance); dark until it says.
+    [[ -L "$data/themes/sd-mac" ]] || { rm -rf "$data/themes/sd-mac" && ln -s sd-mac-dark "$data/themes/sd-mac"; } || return 1
     install -m 644 "$REPO_ROOT/assets/systemd/labwc-session.target" "$config/systemd/user/labwc-session.target" 2>/dev/null \
         || install -m 644 "$(dirname "${BASH_SOURCE[0]}")/../../assets/systemd/labwc-session.target" "$config/systemd/user/labwc-session.target"
 }
