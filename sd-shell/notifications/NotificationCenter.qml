@@ -32,19 +32,59 @@ PanelWindow {
             id: column
             width: parent.width
             spacing: 8
-            // Today, as the Calendar widget shows it
+            // The month, as the Calendar widget shows it: today in a red circle; the arrows turn the month.
             Rectangle {
-                width: parent.width; height: 74; radius: 14
+                id: month
+                property int shift: 0
+                readonly property date first: new Date(clock.date.getFullYear(), clock.date.getMonth() + month.shift, 1)
+                readonly property int lead: (month.first.getDay() + 6) % 7 // weeks start on Monday
+                readonly property int days: new Date(month.first.getFullYear(), month.first.getMonth() + 1, 0).getDate()
+                width: parent.width; height: 214; radius: 14
                 color: Theme.grouped; border.width: 1; border.color: Theme.hairline
-                Column {
-                    anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
-                    Text { text: Qt.formatDate(clock.date, "dddd").toUpperCase(); color: Theme.red; font.family: Theme.font; font.pixelSize: 11; font.weight: Font.Bold }
-                    Text { text: Qt.formatDate(clock.date, "d MMMM"); color: Theme.text; font.family: Theme.font; font.pixelSize: 24; font.weight: Font.DemiBold }
-                }
+                Connections { target: Shell; function onNotificationCenterOpenChanged(): void { month.shift = 0 } }
                 Text {
-                    anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                    text: root.items.length === 0 ? "No Notifications" : root.items.length + (root.items.length === 1 ? " notification" : " notifications")
-                    color: Theme.textSecondary; font.family: Theme.font; font.pixelSize: 11
+                    x: 14; y: 12
+                    text: Qt.formatDate(month.first, "MMMM yyyy").toUpperCase()
+                    color: Theme.red; font.family: Theme.font; font.pixelSize: 11; font.weight: Font.Bold
+                }
+                Row {
+                    anchors { right: parent.right; rightMargin: 8; top: parent.top; topMargin: 6 }
+                    MouseArea { width: 22; height: 22; onClicked: month.shift--
+                        Symbol { anchors.centerIn: parent; text: "chevron_left"; size: 16; color: Theme.textSecondary } }
+                    MouseArea { width: 22; height: 22; onClicked: month.shift++
+                        Symbol { anchors.centerIn: parent; text: "chevron_right"; size: 16; color: Theme.textSecondary } }
+                }
+                Grid {
+                    x: 14; y: 34
+                    columns: 7
+                    readonly property real cell: (month.width - 28) / 7
+                    Repeater {
+                        model: ["M", "T", "W", "T", "F", "S", "S"]
+                        delegate: Text {
+                            required property string modelData
+                            width: parent.cell; height: 20
+                            horizontalAlignment: Text.AlignHCenter
+                            text: modelData; color: Theme.textSecondary; font.family: Theme.font; font.pixelSize: 10; font.weight: Font.DemiBold
+                        }
+                    }
+                    Repeater {
+                        model: 42
+                        delegate: Item {
+                            id: day
+                            required property int index
+                            readonly property int n: day.index - month.lead + 1
+                            readonly property bool inMonth: day.n >= 1 && day.n <= month.days
+                            readonly property bool today: day.inMonth && month.shift === 0 && day.n === clock.date.getDate()
+                            width: parent.cell; height: 26
+                            Rectangle { anchors.centerIn: parent; width: 22; height: 22; radius: 11; color: Theme.red; visible: day.today }
+                            Text {
+                                anchors.centerIn: parent
+                                text: day.inMonth ? day.n : ""
+                                color: day.today ? "#ffffff" : (day.index % 7 >= 5 ? Theme.textSecondary : Theme.text)
+                                font.family: Theme.font; font.pixelSize: 11; font.weight: day.today ? Font.Bold : Font.Normal
+                            }
+                        }
+                    }
                 }
             }
             Item {

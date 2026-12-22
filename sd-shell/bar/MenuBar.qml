@@ -93,6 +93,9 @@ PanelWindow {
         }
         BarButton {
             id: net
+            open: netMenu.shown
+            onClicked: netMenu.shown = !netMenu.shown
+            NetworkMenu { id: netMenu; opener: net }
             // What the Mac shows: the hotspot being shared, Wi-Fi, mobile data, or Wi-Fi off.
             property string glyph: "wifi_off"
             Symbol { anchors.verticalCenter: parent.verticalCenter; size: 17; fill: 1; text: net.glyph }

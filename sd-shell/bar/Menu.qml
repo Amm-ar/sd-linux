@@ -1,7 +1,8 @@
 import QtQuick
 import Quickshell
 import qs.core
-// A Mac menu under a menu bar item: rows of text, separators, a blue row under the pointer. rows: [{ text, action } | { separator: true }]
+// A Mac menu: rows of text, separators, a blue row under the pointer.
+// rows: [{ text, action, checked, disabled } | { separator: true } | { header: "Title" }]
 PopupWindow {
     id: root
     property Item opener
@@ -30,7 +31,7 @@ PopupWindow {
                 delegate: Item {
                     required property var modelData
                     width: column.width
-                    height: modelData.separator ? 11 : 22
+                    height: modelData.separator ? 11 : modelData.header ? 20 : 22
                     Rectangle {
                         visible: !!parent.modelData.separator
                         anchors.centerIn: parent
@@ -38,18 +39,37 @@ PopupWindow {
                         height: 1
                         color: Theme.hairline
                     }
+                    Text {
+                        visible: !!parent.modelData.header
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: 10
+                        text: parent.modelData.header ?? ""
+                        color: Theme.textSecondary
+                        font.family: Theme.font; font.pixelSize: Theme.smallSize; font.weight: Font.DemiBold
+                    }
                     MouseArea {
                         id: hit
-                        visible: !parent.modelData.separator
+                        visible: !parent.modelData.separator && !parent.modelData.header
+                        enabled: !parent.modelData.disabled
                         anchors.fill: parent
                         hoverEnabled: true
                         onClicked: { root.visible = false; parent.modelData.action?.() }
-                        Rectangle { anchors.fill: parent; radius: 4; color: hit.containsMouse ? Theme.accent : "transparent" }
+                        Rectangle { anchors.fill: parent; radius: 4; color: hit.containsMouse && hit.enabled ? Theme.accent : "transparent" }
+                        Text {
+                            visible: !!parent.parent.modelData.checked
+                            anchors.verticalCenter: parent.verticalCenter
+                            x: 6
+                            text: "✓"
+                            color: hit.containsMouse ? "#ffffff" : Theme.text
+                            font.family: Theme.font; font.pixelSize: Theme.textSize
+                        }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
-                            x: 10
+                            x: 22
+                            width: parent.width - 30
+                            elide: Text.ElideRight
                             text: parent.parent.modelData.text ?? ""
-                            color: hit.containsMouse ? "#ffffff" : Theme.text
+                            color: !hit.enabled ? Theme.textTertiary : hit.containsMouse ? "#ffffff" : Theme.text
                             font.family: Theme.font
                             font.pixelSize: Theme.textSize
                         }
