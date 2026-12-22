@@ -18,6 +18,8 @@ Singleton {
     property string sessionActionRequest: ""
     // Launchpad (launchpad/IrisLaunchpad.qml): every app on pages, under labwc's Mac look.
     property bool launchpadOpen: false
+    // An app carried from Launchpad over the Dock: { appId, screen, x (on the screen), done }; null when it leaves.
+    property var dockIncoming: null
     readonly property bool launchpadWanted: CompositorService.isLabwc
 
     /// Launchpad: every app on pages, with search, as on a Mac (the labwc session's Dock opens it).

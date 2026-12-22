@@ -21,10 +21,13 @@ PanelWindow {
 
     screen: Quickshell.screens.find(s => s.name === (GlobalStates.focusedScreen?.name ?? "")) ?? Quickshell.screens[0]
     color: "transparent"
-    // Over the menu bar too, but never the Dock, as a Mac's: the Dock stays in sight and takes its own clicks (a layer
-    // that went away under a still pointer handed labwc no pointer back, so the Dock's button could not open it again).
+    // Over the menu bar too, but never the Dock, as a Mac's. The window spans the screen and paints and listens only
+    // above a bottom Dock, which stays in sight and takes its own clicks (a layer that went away under a still pointer
+    // handed labwc no pointer back, so the Dock's button could not open it again). Carrying an app, it listens over the
+    // Dock too: the let-go lands here, and the app goes on the Dock. A Dock on a side keeps its strip outside.
     exclusionMode: ExclusionMode.Ignore
-    margins.bottom: IrisFrame.dockEdge === "bottom" ? Math.round(IrisFrame.band + IrisFrame.dockVisualDepth) : 0
+    readonly property real dockReserve: IrisFrame.dockEdge === "bottom" ? Math.round(IrisFrame.band + IrisFrame.dockVisualDepth) : 0
+    mask: Region { item: listening }
     margins.left: IrisFrame.dockEdge === "left" ? Math.round(IrisFrame.band + IrisFrame.dockVisualDepth) : 0
     margins.right: IrisFrame.dockEdge === "right" ? Math.round(IrisFrame.band + IrisFrame.dockVisualDepth) : 0
     WlrLayershell.layer: WlrLayer.Overlay
@@ -63,6 +66,18 @@ PanelWindow {
         const pinned = Array.from(Config.options?.apps?.pinned ?? []).map(p => String(p).toLowerCase())
         if (!pinned.includes(id.toLowerCase())) TaskbarApps.togglePin(id)
     }
+    // Over the Dock the carried app is offered to it (IrisDock.takeIncoming), which makes room and pins it where let go.
+    function offer(entry, done: bool): void {
+        const over = root.carriedAt.y >= stage.height
+        if (!over) { if (IrisState.dockIncoming) IrisState.dockIncoming = null; return }
+        IrisState.dockIncoming = { appId: String(entry?.id ?? ""), screen: root.screen?.name ?? "", x: root.carriedAt.x, done: done }
+        if (!done) return
+        Qt.callLater(() => { IrisState.dockIncoming = null })
+        settleCheck.entry = entry
+        settleCheck.restart()
+    }
+    // A Dock that did not take it (on another screen, or a side Dock) still keeps it: at the end.
+    Timer { id: settleCheck; property var entry: null; interval: 300; onTriggered: root.pin(entry) }
     function turn(by: int): void {
         pager.currentIndex = Math.max(0, Math.min(root.pages - 1, pager.currentIndex + by))
     }
@@ -78,15 +93,26 @@ PanelWindow {
     onQueryChanged: pager.currentIndex = 0
 
     Item {
+        id: listening
+        width: root.width
+        height: root.carried !== null ? root.height : root.height - root.dockReserve
+    }
+
+    Item {
         id: stage
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: root.height - root.dockReserve
+        clip: true
         opacity: root.shown ? 1 : 0
         Behavior on opacity { NumberAnimation { id: fade; duration: IrisStyle.duration(200); easing.type: Easing.OutCubic } }
 
         // The wallpaper, blurred and dimmed: what a Mac's Launchpad lays over the desktop.
         Image {
             id: wallpaper
-            anchors.fill: parent
+            width: root.width
+            height: root.height
             source: Config.options?.background?.wallpaperPath ? "file://" + Config.options.background.wallpaperPath : ""
             fillMode: Image.PreserveAspectCrop
             sourceSize: Qt.size(Math.round(root.width / 4), Math.round(root.height / 4))
@@ -94,7 +120,8 @@ PanelWindow {
             visible: false
         }
         MultiEffect {
-            anchors.fill: parent
+            width: root.width
+            height: root.height
             source: wallpaper
             blurEnabled: true
             blur: 1
@@ -206,14 +233,15 @@ PanelWindow {
                                 if (!cell.dragged && Math.hypot(mouse.x - cell.pressAt.x, mouse.y - cell.pressAt.y) < 8 * root.d) return
                                 if (!cell.dragged) { cell.dragged = true; root.carried = cell.modelData; root.carriedSize = cell.iconSize }
                                 root.carriedAt = cell.mapToItem(stage, mouse.x, mouse.y)
+                                root.offer(cell.modelData, false)
                             }
                             onReleased: mouse => {
                                 if (!cell.dragged) return
-                                const at = cell.mapToItem(stage, mouse.x, mouse.y)
-                                if (at.y >= stage.height) root.pin(cell.modelData)
+                                root.carriedAt = cell.mapToItem(stage, mouse.x, mouse.y)
+                                root.offer(cell.modelData, true)
                                 root.carried = null
                             }
-                            onCanceled: { cell.dragged = false; root.carried = null }
+                            onCanceled: { cell.dragged = false; root.carried = null; IrisState.dockIncoming = null }
                             onClicked: if (!cell.dragged) root.launch(cell.modelData)
                             Accessible.role: Accessible.Button
                             Accessible.name: String(cell.modelData?.name ?? "")
@@ -275,17 +303,6 @@ PanelWindow {
             font.pixelSize: IrisStyle.typeTitle
         }
 
-        // The app being carried, under the pointer
-        SmartAppIcon {
-            visible: root.carried !== null
-            z: 50
-            x: Math.round(root.carriedAt.x - width / 2)
-            y: Math.round(root.carriedAt.y - height / 2)
-            icon: String(root.carried?.icon ?? "")
-            fallback: "application-x-executable"
-            iconSize: root.carriedSize
-        }
-
         // Where you are among the pages
         Row {
             id: dots
@@ -313,6 +330,23 @@ PanelWindow {
                     }
                 }
             }
+        }
+    }
+
+    // The app being carried, under the pointer; over the Dock, the Dock makes room for it.
+    Item {
+        visible: root.carried !== null && !overDock
+        z: 50
+        x: Math.round(root.carriedAt.x - width / 2)
+        y: Math.round(root.carriedAt.y - height / 2)
+        width: root.carriedSize
+        height: root.carriedSize
+        readonly property bool overDock: root.carriedAt.y >= stage.height
+        SmartAppIcon {
+            anchors.fill: parent
+            icon: String(root.carried?.icon ?? "")
+            fallback: "application-x-executable"
+            iconSize: root.carriedSize
         }
     }
 }

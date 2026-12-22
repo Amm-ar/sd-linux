@@ -77,8 +77,16 @@ Item {
         enabled: !root.sliding && IrisStyle.motionEnabled
         NumberAnimation { duration: IrisStyle.duration(220); easing.type: IrisStyle.feedbackEasing }
     }
+    // An app carried in from Launchpad: a stand-in among the pinned apps until it is let go (takeIncoming).
+    property string incomingId: ""
     readonly property var ordered: {
-        const base = IrisDockOrder.entries
+        const own = IrisDockOrder.entries
+        const base = root.incomingId.length === 0 || own.some(e => e.appId === root.incomingId) ? own : (() => {
+            const out = own.slice()
+            const split = out.findIndex(e => e.appId === "SEPARATOR")
+            out.splice(split >= 0 ? split : out.length, 0, { appId: root.incomingId, pinned: true, toplevels: [], incoming: true })
+            return out
+        })()
         if (!root.slideIds) return base
         const byId = {}
         for (const e of base) byId[e.appId] = e
@@ -125,6 +133,40 @@ Item {
         root.sliding = false
         root.slideAt = root.centreIn(root.slideIds, root.slideApp)
         settleDelay.restart()
+    }
+    // Launchpad's carried app over this Dock: it slides in under the pointer and the others make room, as a Mac's; let go,
+    // it is pinned where it stands among the pinned apps.
+    function takeIncoming(request: var): void {
+        if (root.rail || root.vertical) return
+        if (!request) {
+            if (root.incomingId.length > 0) { root.slideEnd(false); root.incomingId = "" }
+            return
+        }
+        if (request.screen !== (root.screen?.name ?? "")) return
+        const id = String(request.appId).toLowerCase()
+        if (!root.sliding) {
+            if (!root.ordered.some(e => e.appId === id)) root.incomingId = id
+            root.slideBegin(id)
+        }
+        root.slideTo(request.x - appRow.mapToItem(null, 0, 0).x - root.slideFrom)
+        if (!request.done) return
+        const ids = (root.slideIds ?? []).map(x => String(x).toLowerCase())
+        const split = ids.indexOf("separator")
+        const head = split >= 0 ? ids.slice(0, split) : ids
+        const pinned = Array.from(Config.options?.apps?.pinned ?? []).filter(p => String(p).toLowerCase() !== id)
+        const lowerPinned = pinned.map(p => String(p).toLowerCase())
+        const at = head.indexOf(id)
+        const before = (at < 0 ? head : head.slice(0, at)).filter(x => lowerPinned.includes(x)).length
+        pinned.splice(before, 0, AppSearch.lookupDesktopEntry(request.appId)?.id || request.appId)
+        Config.setNestedValue(["apps", "pinned"], pinned)
+        root.sliding = false
+        root.slideApp = ""
+        root.slideIds = null
+        root.incomingId = ""
+    }
+    Connections {
+        target: IrisState
+        function onDockIncomingChanged(): void { root.takeIncoming(IrisState.dockIncoming) }
     }
     // Escape, from the chassis's one Shortcut: an open app menu closes.
     function escapeKey(): bool {
