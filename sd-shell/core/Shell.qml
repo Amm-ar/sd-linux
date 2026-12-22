@@ -1,0 +1,38 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// What is open, and the commands keys and scripts send: sd-shell-ipc TARGET FUNCTION [ARG].
+Singleton {
+    id: root
+    property bool launchpadOpen: false
+    property bool wallpaperPickerOpen: false
+    // An app carried from Launchpad over the Dock: { appId, x, done } (Dock.takeIncoming), null when it leaves.
+    property var dockIncoming: null
+    // What the OSD shows: "volume", "mute", "brightness" or ""; it hides itself.
+    property string osd: ""
+    property int osdPing: 0
+    function showOsd(kind: string): void { root.osd = kind; root.osdPing++ }
+
+    IpcHandler {
+        target: "launchpad"
+        function toggle(): void { root.launchpadOpen = !root.launchpadOpen }
+        function open(): void { root.launchpadOpen = true }
+        function close(): void { root.launchpadOpen = false }
+    }
+    IpcHandler {
+        target: "osd"
+        function volumeUp(): void { Quickshell.execDetached(["wpctl", "set-volume", "-l", "1", "@DEFAULT_AUDIO_SINK@", "5%+"]); root.showOsd("volume") }
+        function volumeDown(): void { Quickshell.execDetached(["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-"]); root.showOsd("volume") }
+        function mute(): void { Quickshell.execDetached(["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]); root.showOsd("volume") }
+        function micMute(): void { Quickshell.execDetached(["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"]); root.showOsd("mic") }
+        function brightnessUp(): void { Quickshell.execDetached(["brightnessctl", "-q", "set", "5%+"]); root.showOsd("brightness") }
+        function brightnessDown(): void { Quickshell.execDetached(["brightnessctl", "-q", "-n", "1", "set", "5%-"]); root.showOsd("brightness") }
+    }
+    IpcHandler {
+        target: "wallpaper"
+        function pick(): void { root.wallpaperPickerOpen = true }
+        function set(path: string): void { Settings.data.wallpaper = path }
+    }
+}

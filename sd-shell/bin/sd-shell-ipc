@@ -1,0 +1,4 @@
+#!/bin/sh
+# sd-shell-ipc TARGET FUNCTION [ARG…]: a command to the running sd-shell, as keys and scripts send them.
+dir=$(dirname "$(readlink -f "$0")")/..
+exec qs -p "$dir" ipc call "$@"
