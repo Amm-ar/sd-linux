@@ -36,7 +36,7 @@ PanelWindow {
     }
     function open(path: string, name: string, suffix: string): void {
         if (suffix === "desktop") { Apps.launch(name.replace(/\.desktop$/, "")); return }
-        desk.run(["xdg-open", path])
+        Apps.open(path)
     }
 
     Image {

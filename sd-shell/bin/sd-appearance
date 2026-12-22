@@ -46,6 +46,27 @@ import os; os.replace(dest + ".part", dest)
 P
 fi
 
+# Editors that ask the system only when told to: VS Code (and its kin) follow light and dark with their Modern themes.
+for f in "$config/Code/User/settings.json" "$config/VSCodium/User/settings.json" "$config/Code - OSS/User/settings.json"; do
+    [ -f "$f" ] || continue
+    python3 - "$f" <<'X' || true
+import json, os, sys
+path = sys.argv[1]
+try:
+    data = json.load(open(path, encoding="utf-8"))
+except (ValueError, OSError):
+    sys.exit(0)  # comments or trailing commas: left alone
+want = {"window.autoDetectColorScheme": True, "workbench.preferredLightColorTheme": "Default Light Modern",
+        "workbench.preferredDarkColorTheme": "Default Dark Modern"}
+if all(data.get(k) == v for k, v in want.items()):
+    sys.exit(0)
+data.update(want)
+with open(path + ".part", "w", encoding="utf-8") as out:
+    json.dump(data, out, indent=4)
+os.replace(path + ".part", path)
+X
+done
+
 # labwc's title bars: the sd-mac theme is a link to its dark or light side
 if [[ -d $data/themes/sd-mac-$mode ]]; then
     ln -sfn "sd-mac-$mode" "$data/themes/sd-mac.next" && mv -fT "$data/themes/sd-mac.next" "$data/themes/sd-mac"
@@ -114,9 +135,12 @@ cursor_shape block
 cursor_trail 0
 tab_bar_style separator
 tab_separator \" | \"
-font_size 11.5"
+font_size 11.5
+# the colours of the mode in use, whatever kitty hears from the system (it ignores *.auto.conf when included)
+include sd-colors.conf"
 if [[ -f $config/kitty/kitty.conf ]] && ! grep -qx 'include sd-mac.conf' "$config/kitty/kitty.conf"; then
     printf '\n# sd-linux: the Mac look, last so it wins\ninclude sd-mac.conf\n' >> "$config/kitty/kitty.conf"
 fi
+{ echo "# sd-linux: the colours of the $mode mode, written by sd-appearance"; grep -v '^#' "$config/kitty/$mode-theme.auto.conf"; } > "$config/kitty/sd-colors.conf"
 pkill -USR1 -x kitty 2>/dev/null # kitty reloads its config
 exit 0

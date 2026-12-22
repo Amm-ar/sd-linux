@@ -33,7 +33,21 @@ Singleton {
         return root.windows.filter(w => String(w.appId).toLowerCase() === id
             || String(root.entryFor(w.appId)?.id ?? "").toLowerCase() === id)
     }
-    function launch(appId: string): void { root.entryFor(appId)?.execute() }
+    function launch(appId: string): void { root.run(root.entryFor(appId)) }
+    // A file, a folder or a link, opened by its app, in a scope of its own too.
+    function open(target: string): void {
+        Quickshell.execDetached(["systemd-run", "--user", "--scope", "--quiet", "--collect", "--slice=app.slice", "--", "xdg-open", target])
+    }
+    // An app started in a systemd scope of its own: like a Mac's, it never goes down with the shell (a restart of
+    // sd-shell.service took the apps it had opened with it).
+    function run(entry): void {
+        if (!entry) return
+        const command = Array.from(entry.command ?? [])
+        if (entry === root.settingsApp || command.length === 0) { entry.execute(); return }
+        const unit = "app-sd-" + String(entry.id).replace(/[^A-Za-z0-9_.-]/g, "_") + "-" + Date.now()
+        Quickshell.execDetached({ command: ["systemd-run", "--user", "--scope", "--quiet", "--collect", "--slice=app.slice",
+            "--unit=" + unit, "--"].concat(command), workingDirectory: entry.workingDirectory || Quickshell.env("HOME") })
+    }
     // A click on a Dock icon, as a Mac's: opens it, brings it forward, or puts the front window away.
     function activate(appId: string): void {
         const list = root.windowsOf(appId)

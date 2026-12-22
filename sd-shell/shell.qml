@@ -34,7 +34,6 @@ ShellRoot {
     SettingsWindow {}
     Clipboard {}
     Clean {}
-    readonly property bool touch: Touch.device.length >= 0 // starts the touchscreen's gestures
     // The screens' scale, from System Settings › Displays, set at start and on every change.
     Process {
         id: scaler

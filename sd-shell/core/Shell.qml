@@ -9,7 +9,12 @@ Singleton {
     id: root
     // Apps follow light and dark: GTK, Firefox, Qt, labwc's title bars and kitty (bin/sd-appearance).
     readonly property bool dark: Theme.dark
-    onDarkChanged: Quickshell.execDetached([Quickshell.shellDir + "/bin/sd-appearance", root.dark ? "dark" : "light"])
+    onDarkChanged: root.applyAppearance()
+    function applyAppearance(): void { Quickshell.execDetached([Quickshell.shellDir + "/bin/sd-appearance", root.dark ? "dark" : "light"]) }
+    // Once at start too: apps started meanwhile, or a scheme changed while the shell was away, get the right one.
+    Component.onCompleted: Qt.callLater(root.applyAppearance)
+    // Brings up the touchscreen's gestures (core/Touch.qml) with the shell.
+    readonly property string touchscreen: Touch.device
     property bool spotlightOpen: false
     property bool settingsOpen: false
     property string settingsPane: "general"
@@ -55,6 +60,11 @@ Singleton {
         function micMute(): void { Quickshell.execDetached(["wpctl", "set-mute", "@DEFAULT_AUDIO_SOURCE@", "toggle"]); root.showOsd("mic") }
         function brightnessUp(): void { Quickshell.execDetached(["brightnessctl", "-q", "set", "5%+"]); root.showOsd("brightness") }
         function brightnessDown(): void { Quickshell.execDetached(["brightnessctl", "-q", "-n", "1", "set", "5%-"]); root.showOsd("brightness") }
+    }
+    IpcHandler {
+        target: "apps"
+        /// Open an app by its desktop id (kitty, firefox-esr, …), in its own scope as the Dock opens it
+        function launch(id: string): void { Apps.launch(id) }
     }
     IpcHandler {
         target: "media"

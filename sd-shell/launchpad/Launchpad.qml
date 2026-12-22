@@ -39,7 +39,7 @@ PanelWindow {
     property point carriedAt: Qt.point(0, 0)
 
     function close(): void { Shell.launchpadOpen = false }
-    function launch(entry): void { if (entry) { entry.execute(); root.close() } }
+    function launch(entry): void { if (entry) { Apps.run(entry); root.close() } }
     function turn(by: int): void { pager.currentIndex = Math.max(0, Math.min(root.pages - 1, pager.currentIndex + by)) }
     function offer(entry, done: bool): void {
         if (root.carriedAt.y < stage.height) { Shell.dockIncoming = null; return }

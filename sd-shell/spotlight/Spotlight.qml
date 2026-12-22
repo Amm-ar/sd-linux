@@ -49,15 +49,15 @@ PanelWindow {
         const apps = root.apps.map(e => ({ e: e, s: Math.max(root.score(e.name, q), root.score(e.genericName, q) - 10,
                 Array.from(e.keywords ?? []).some(k => String(k).toLowerCase().startsWith(q)) ? 40 : 0) }))
             .filter(a => a.s > 0).sort((a, b) => b.s - a.s || String(a.e.name).localeCompare(String(b.e.name))).slice(0, 8)
-            .map(a => ({ kind: "Applications", name: a.e.name, icon: a.e.icon, run: () => a.e.execute() }))
+            .map(a => ({ kind: "Applications", name: a.e.name, icon: a.e.icon, run: () => Apps.run(a.e) }))
         const panes = Panes.list.filter(p => root.score(p.title, q) > 0 || p.words.some(w => w.startsWith(q))).slice(0, 4)
             .map(p => ({ kind: "System Settings", name: p.title, icon: "", glyph: p.glyph, tint: p.tint, run: () => Shell.openSettings(p.id) }))
         const docs = root.files.map(f => ({ kind: "Documents", name: f.split("/").pop(), detail: f.replace(Quickshell.env("HOME"), "~"),
-            icon: f.endsWith("/") ? "folder" : "text-x-generic", run: () => Quickshell.execDetached(["xdg-open", f.replace(/\/$/, "")]) }))
+            icon: f.endsWith("/") ? "folder" : "text-x-generic", run: () => Apps.open(f.replace(/\/$/, "")) }))
         if (apps.length > 0) out.push(Object.assign({}, apps[0], { kind: "Top Hit" }))
         out.push(...apps.slice(1), ...panes, ...docs)
         out.push({ kind: "Web", name: "Search the web for “" + root.query.trim() + "”", icon: "web-browser",
-            run: () => Quickshell.execDetached(["xdg-open", "https://duckduckgo.com/?q=" + encodeURIComponent(root.query.trim())]) })
+            run: () => Apps.open("https://duckduckgo.com/?q=" + encodeURIComponent(root.query.trim())) })
         return out
     }
     function open(i: int): void {
