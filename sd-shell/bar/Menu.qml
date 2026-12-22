@@ -9,9 +9,13 @@ PopupWindow {
     property var rows: []
     // Under its opener, or at a point of it (a right-click): at.x, at.y >= 0.
     property point at: Qt.point(-1, -1)
+    // Above its opener, centred on it (the Dock's menus).
+    property bool above: false
+    signal chosen()
     anchor.item: opener
-    anchor.rect.x: at.x >= 0 ? at.x : 0
-    anchor.rect.y: at.y >= 0 ? at.y : (opener ? opener.height + 2 : 0)
+    anchor.rect.x: above ? (opener?.width ?? 0) / 2 : at.x >= 0 ? at.x : 0
+    anchor.rect.y: above ? -8 : at.y >= 0 ? at.y : (opener ? opener.height + 2 : 0)
+    anchor.gravity: above ? Edges.Top : (Edges.Bottom | Edges.Right)
     grabFocus: true
     color: "transparent"
     implicitWidth: 240
@@ -53,7 +57,7 @@ PopupWindow {
                         enabled: !parent.modelData.disabled
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: { root.visible = false; parent.modelData.action?.() }
+                        onClicked: { root.visible = false; root.chosen(); parent.modelData.action?.() }
                         Rectangle { anchors.fill: parent; radius: 4; color: hit.containsMouse && hit.enabled ? Theme.accent : "transparent" }
                         Text {
                             visible: !!parent.parent.modelData.checked

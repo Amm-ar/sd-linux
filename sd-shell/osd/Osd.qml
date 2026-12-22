@@ -6,7 +6,7 @@ import Quickshell.Services.Pipewire
 import qs.core
 
 // Volume and brightness as a Mac shows them since Sonoma: a small panel under the menu bar's right end, a glyph and a
-// bar, gone after a moment. Shown by the keys (sd-shell-ipc osd volumeUp, …) or any change of the default output.
+// bar, gone after a moment. Shown by the keys (sd-shell-ipc osd volumeUp, …).
 PanelWindow {
     id: root
     required property ShellScreen modelData

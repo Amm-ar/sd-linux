@@ -9,7 +9,7 @@ PanelWindow {
     id: root
     required property ShellScreen modelData
     screen: modelData
-    visible: Shell.wallpaperPickerOpen
+    visible: (Shell.wallpaperPickerOpen) && screen === Quickshell.screens[0] // one screen only: two would fight over the keyboard
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay

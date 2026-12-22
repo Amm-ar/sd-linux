@@ -53,7 +53,8 @@ PanelWindow {
             if (!r) { dock.incoming = ""; dock.incomingAt = -1; return }
             if (r.screen !== dock.screen.name) return
             // Where along the pinned apps the pointer is: they start after the Launchpad button and its divider.
-            const first = (dock.screen.width - dock.width) / 2 + dock.pad + dock.slot + 13 // the Dock window sits centred
+            // The plate sits centred on the screen (its window may be wider than it).
+            const first = (dock.screen.width - plate.width) / 2 + dock.pad + dock.slot + 13
             const at = Math.max(0, Math.min(dock.pinned.filter(p => p.toLowerCase() !== r.appId.toLowerCase()).length,
                 Math.round((r.x - first - dock.icon / 2) / dock.slot)))
             dock.incoming = r.appId
@@ -130,7 +131,7 @@ PanelWindow {
                     Menu {
                         id: appMenu
                         opener: slot
-                        at: Qt.point(0, -implicitHeight - 6)
+                        above: true
                         rows: {
                             if (slot.divider || slot.launchpad) return []
                             const id = slot.modelData

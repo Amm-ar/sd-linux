@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.UPower
+import Quickshell.Services.SystemTray
 import qs.core
 
 // The menu bar: the system menu and the app in front on the left; battery, Wi-Fi and the clock on the right.
@@ -69,6 +70,23 @@ PanelWindow {
         anchors.right: parent.right
         anchors.rightMargin: 8
         height: parent.height
+        // Menu extras: the apps' tray icons, as the Mac's menu bar keeps them. A click activates, right-click their menu.
+        Repeater {
+            model: SystemTray.items
+            delegate: BarButton {
+                id: extra
+                required property var modelData
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: mouse => {
+                    if (mouse.button === Qt.RightButton || extra.modelData.onlyMenu) {
+                        const at = extra.mapToItem(bar.contentItem, 0, extra.height)
+                        extra.modelData.display(bar, at.x, at.y)
+                    } else extra.modelData.activate()
+                }
+                Image { anchors.verticalCenter: parent.verticalCenter; width: 16; height: 16; sourceSize: Qt.size(32, 32)
+                    source: extra.modelData.icon }
+            }
+        }
         BarButton {
             id: battery
             visible: UPower.displayDevice?.isLaptopBattery ?? false

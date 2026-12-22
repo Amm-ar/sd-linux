@@ -18,6 +18,8 @@ Scope {
         target: "lock"
         function now(): void { lock.locked = true }
         function isLocked(): bool { return lock.locked }
+        /// True once the lock surface is on screen (for "lock before sleep" to wait on)
+        function isSecure(): bool { return lock.secure }
     }
 
     // The password, checked at once on Enter (pam/password).

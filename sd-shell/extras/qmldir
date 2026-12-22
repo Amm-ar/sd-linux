@@ -1,0 +1,4 @@
+module qs.extras
+singleton Touch 1.0 Touch.qml
+Clean 1.0 Clean.qml
+Clipboard 1.0 Clipboard.qml

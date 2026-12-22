@@ -6,6 +6,8 @@ StartLimitIntervalSec=60
 StartLimitBurst=5
 
 [Service]
+# Native text rendering: the distance-field kind looks soft at 11-13 px on a 1.25 scale.
+Environment=QML_DISABLE_DISTANCEFIELD=1
 ExecStart=/usr/bin/qs -p %h/.local/share/sd-shell
 Restart=on-failure
 RestartSec=2

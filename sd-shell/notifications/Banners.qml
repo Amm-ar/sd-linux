@@ -9,7 +9,7 @@ PanelWindow {
     id: root
     required property ShellScreen modelData
     screen: modelData
-    visible: Notifications.banners.length > 0
+    visible: Notifications.banners.length > 0 && screen === Quickshell.screens[0]
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
@@ -33,7 +33,7 @@ PanelWindow {
                 height: card.height
                 hoverEnabled: true
                 onClicked: {
-                    const action = banner.modelData.actions.find(a => a.identifier === "default") ?? banner.modelData.actions[0]
+                    const action = banner.modelData.actions.find(a => a.identifier === "default") // only the default: never "Delete" by a click
                     action?.invoke()
                     Notifications.dismiss(banner.modelData)
                 }
@@ -66,6 +66,7 @@ PanelWindow {
                             Text {
                                 id: title
                                 width: parent.width - when.width - 8
+                                textFormat: Text.PlainText
                                 text: banner.modelData.summary || banner.modelData.appName
                                 elide: Text.ElideRight
                                 color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.textSize; font.weight: Font.DemiBold
@@ -75,6 +76,7 @@ PanelWindow {
                         Text {
                             width: parent.width
                             text: banner.modelData.body
+                            textFormat: Text.PlainText
                             visible: text.length > 0
                             wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight
                             color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.textSize - 1

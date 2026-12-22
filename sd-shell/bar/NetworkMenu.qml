@@ -13,7 +13,7 @@ Scope {
     property bool wifiOn: true
     property bool hotspotOn: false
     property bool hotspotKnown: false
-    property var known: []      // connection names of Wi-Fi profiles
+    property var known: ({})    // a saved Wi-Fi network's SSID: its profile's name
     property var networks: []   // { ssid, signal, secure, inUse }
     property string cellName: ""
     property bool cellOn: false
@@ -36,7 +36,9 @@ Scope {
     Process {
         id: read
         command: ["sh", "-c", "nmcli radio wifi; echo ---; nmcli -t -f TYPE,STATE,CONNECTION dev; echo ---; "
-            + "nmcli -t -f NAME,TYPE con show; echo ---; nmcli -t -f IN-USE,SIGNAL,SECURITY,SSID dev wifi list --rescan auto"]
+            + "nmcli -t -f NAME,TYPE con show; echo ---; nmcli -t -f IN-USE,SIGNAL,SECURITY,SSID dev wifi list --rescan auto; echo ---; "
+            + "nmcli -t -f NAME,TYPE con show | grep ':802-11-wireless$' | sed 's/:802-11-wireless$//' | while IFS= read -r n; do "
+            + "printf '%s\\t%s\\n' \"$(nmcli -g 802-11-wireless.ssid con show \"$n\" 2>/dev/null)\" \"$n\"; done"]
         stdout: StdioCollector { onStreamFinished: {
             root.loaded = true
             const parts = text.split("---\n")
@@ -49,7 +51,13 @@ Scope {
             root.cellName = cell ? (cell[2] || "Mobile Data") : ""
             const cons = (parts[2] ?? "").trim().split("\n").map(l => root.fields(l))
             root.hotspotKnown = cons.some(c => c[0] === "Hotspot")
-            root.known = cons.filter(c => c[1] === "802-11-wireless" && c[0] !== "Hotspot").map(c => c[0])
+            // Saved networks by their SSID (a profile's name may differ from it); nmcli -t escapes ':' in names, so unescape.
+            const known = {}
+            for (const line of (parts[4] ?? "").trim().split("\n")) {
+                const tab = line.indexOf("\t")
+                if (tab > 0 && !line.startsWith("Hotspot")) known[line.slice(0, tab).replace(/\\:/g, ":")] = line.slice(tab + 1).replace(/\\:/g, ":")
+            }
+            root.known = known
             const seen = {}
             root.networks = (parts[3] ?? "").trim().split("\n").filter(l => l.length > 0).map(l => root.fields(l))
                 .map(f => ({ inUse: f[0] === "*", signal: Number(f[1]), secure: (f[2] ?? "").length > 0 && f[2] !== "--", ssid: f[3] ?? "" }))
@@ -57,24 +65,25 @@ Scope {
                 .sort((a, b) => b.signal - a.signal)
         } }
     }
-    onShownChanged: { root.loaded = false; if (shown) refresh() }
+    onShownChanged: { root.loaded = false; if (shown) refresh(); else menu.visible = false }
+    onLoadedChanged: if (root.loaded && root.shown) menu.visible = true
 
     Menu {
         id: menu
         opener: root.opener
-        visible: root.shown && root.loaded
-        onVisibleChanged: if (!visible && root.loaded) root.shown = false
+        // Shown once the lists are in (a popup does not grow after it shows), set imperatively: a click on a row hides it.
+        onVisibleChanged: if (!visible) root.shown = false
         rows: {
             const rows = [{ text: "Wi-Fi", checked: root.wifiOn,
                 action: () => root.run(["nmcli", "radio", "wifi", root.wifiOn ? "off" : "on"]) }]
-            if (root.hotspotKnown) rows.push({ separator: true }, { header: "Personal Hotspot" },
-                { text: root.hotspotOn ? "Hotspot On" : "Hotspot Off", checked: root.hotspotOn,
-                  action: () => root.run(["nmcli", "connection", root.hotspotOn ? "down" : "up", "Hotspot"]) })
+            rows.push({ separator: true }, { header: "Personal Hotspot" }, root.hotspotKnown
+                ? { text: "Personal Hotspot", checked: root.hotspotOn, action: () => root.run(["nmcli", "connection", root.hotspotOn ? "down" : "up", "Hotspot"]) }
+                : { text: "Turn On Personal Hotspot", action: () => root.run(["nmcli", "dev", "wifi", "hotspot"]) })
             if (root.wifiOn && !root.hotspotOn) {
-                const mine = root.networks.filter(n => root.known.includes(n.ssid))
-                const other = root.networks.filter(n => !root.known.includes(n.ssid)).slice(0, 8)
+                const mine = root.networks.filter(n => root.known[n.ssid] !== undefined)
+                const other = root.networks.filter(n => root.known[n.ssid] === undefined).slice(0, 8)
                 const row = n => ({ text: n.ssid + (n.secure ? "  🔒" : ""), checked: n.inUse,
-                    action: () => root.known.includes(n.ssid) ? root.run(["nmcli", "connection", "up", "id", n.ssid])
+                    action: () => root.known[n.ssid] !== undefined ? root.run(["nmcli", "connection", "up", "id", root.known[n.ssid]])
                         : n.secure ? root.asking = n.ssid : root.run(["nmcli", "dev", "wifi", "connect", n.ssid]) })
                 if (mine.length > 0) rows.push({ separator: true }, { header: "Known Networks" }, ...mine.map(row))
                 if (other.length > 0) rows.push({ separator: true }, { header: "Other Networks" }, ...other.map(row))

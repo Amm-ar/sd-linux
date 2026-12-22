@@ -23,6 +23,7 @@ Singleton {
         persistenceSupported: true
         onNotification: n => {
             n.tracked = true
+            n.closed.connect(() => root.hideBanner(n)) // closed by its app, or dismissed: its banner goes too
             if (root.doNotDisturb && n.urgency !== NotificationUrgency.Critical) return
             root.banners = [n].concat(root.banners).slice(0, 4)
         }

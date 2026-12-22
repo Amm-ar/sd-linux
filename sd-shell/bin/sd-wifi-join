@@ -1,15 +1,18 @@
 #!/bin/sh
 # sd-wifi-join SSID — join a new secured Wi-Fi network, its password read from stdin (never on a command line, where
-# other processes could read it): a profile without the secret, then brought up with it from a private file.
+# other processes could read it): a profile of its own (by its UUID, so a saved one of the same name is never touched),
+# brought up with the password from a private file; removed again if joining fails.
 set -eu
 ssid=${1:?ssid}
 umask 077
 f=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/sd-wifi.XXXXXX"); trap 'rm -f "$f"' EXIT
 IFS= read -r pw || true
 printf '802-11-wireless-security.psk:%s\n' "$pw" > "$f"
-nmcli connection add type wifi ifname '*' con-name "$ssid" ssid "$ssid" wifi-sec.key-mgmt wpa-psk wifi-sec.psk-flags 0 >/dev/null 2>&1 || true
-if ! nmcli --wait 45 connection up id "$ssid" passwd-file "$f" >/dev/null 2>&1; then
-    nmcli connection delete id "$ssid" >/dev/null 2>&1 || true
+uuid=$(nmcli -t connection add type wifi ifname '*' con-name "$ssid" ssid "$ssid" wifi-sec.key-mgmt wpa-psk wifi-sec.psk-flags 0 \
+    | sed -n 's/.*(\([0-9a-f-]\{36\}\)).*/\1/p')
+[ -n "$uuid" ] || { notify-send -a Wi-Fi -i network-wireless "Could not join “$ssid”"; exit 1; }
+if ! nmcli --wait 45 connection up uuid "$uuid" passwd-file "$f" >/dev/null 2>&1; then
+    nmcli connection delete uuid "$uuid" >/dev/null 2>&1 || true
     notify-send -a Wi-Fi -i network-wireless "Could not join “$ssid”" "Check the password and try again."
     exit 1
 fi

@@ -12,7 +12,7 @@ Column {
     property string current: ""
     property bool hotspot: false
     property bool hotspotKnown: false
-    property var known: []
+    property var known: ({})  // a saved network's SSID: its profile's name
     property var networks: []
     property string asking: ""
     function fields(line: string): var {
@@ -30,7 +30,9 @@ Column {
         id: read
         running: true
         command: ["sh", "-c", "nmcli radio wifi; echo ---; nmcli -t -f TYPE,STATE,CONNECTION dev; echo ---; nmcli -t -f NAME,TYPE con show; echo ---; "
-            + "nmcli -t -f IN-USE,SIGNAL,SECURITY,SSID dev wifi list --rescan auto"]
+            + "nmcli -t -f IN-USE,SIGNAL,SECURITY,SSID dev wifi list --rescan auto; echo ---; "
+            + "nmcli -t -f NAME,TYPE con show | grep ':802-11-wireless$' | sed 's/:802-11-wireless$//' | while IFS= read -r n; do "
+            + "printf '%s\\t%s\\n' \"$(nmcli -g 802-11-wireless.ssid con show \"$n\" 2>/dev/null)\" \"$n\"; done"]
         stdout: StdioCollector { onStreamFinished: {
             const p = text.split("---\n")
             root.on = p[0].trim() === "enabled"
@@ -39,7 +41,12 @@ Column {
             root.current = wifi && !root.hotspot ? wifi[2] : ""
             const cons = (p[2] ?? "").trim().split("\n").map(l => root.fields(l))
             root.hotspotKnown = cons.some(c => c[0] === "Hotspot")
-            root.known = cons.filter(c => c[1] === "802-11-wireless" && c[0] !== "Hotspot").map(c => c[0])
+            const known = {}
+            for (const line of (p[4] ?? "").trim().split("\n")) {
+                const tab = line.indexOf("\t")
+                if (tab > 0 && !line.startsWith("Hotspot")) known[line.slice(0, tab).replace(/\\:/g, ":")] = line.slice(tab + 1).replace(/\\:/g, ":")
+            }
+            root.known = known
             const seen = {}
             root.networks = (p[3] ?? "").trim().split("\n").filter(l => l).map(l => root.fields(l))
                 .map(f => ({ inUse: f[0] === "*", signal: Number(f[1]), secure: !!f[2] && f[2] !== "--", ssid: f[3] ?? "" }))
@@ -56,8 +63,8 @@ Column {
     Group {
         Field { label: "Wi-Fi"; detail: root.hotspot ? "Sharing the internet as a Personal Hotspot" : root.current ? "Connected to " + root.current : ""
             Switch { on: root.on; onToggled: v => root.run(["nmcli", "radio", "wifi", v ? "on" : "off"]) } }
-        Field { visible: root.hotspotKnown; label: "Personal Hotspot"; detail: "Share this computer's internet over Wi-Fi"
-            Switch { on: root.hotspot; onToggled: v => root.run(["nmcli", "connection", v ? "up" : "down", "Hotspot"]) } }
+        Field { label: "Personal Hotspot"; detail: "Share this computer's internet over Wi-Fi"
+            Switch { on: root.hotspot; onToggled: v => root.run(root.hotspotKnown ? ["nmcli", "connection", v ? "up" : "down", "Hotspot"] : ["nmcli", "dev", "wifi", "hotspot"]) } }
     }
     Group {
         visible: root.on && !root.hotspot && root.networks.length > 0
@@ -67,7 +74,7 @@ Column {
             delegate: Field {
                 required property var modelData
                 label: modelData.ssid
-                detail: modelData.inUse ? "Connected" : root.known.includes(modelData.ssid) ? "Known network" : ""
+                detail: modelData.inUse ? "Connected" : root.known[modelData.ssid] !== undefined ? "Known network" : ""
                 Item {
                     width: kids.width; height: 24
                     Row {
@@ -76,7 +83,7 @@ Column {
                         Symbol { visible: modelData.secure; anchors.verticalCenter: parent.verticalCenter; text: "lock"; size: 14; color: Theme.textSecondary }
                         Symbol { anchors.verticalCenter: parent.verticalCenter; text: "wifi"; size: 16; fill: 1; opacity: 0.35 + modelData.signal / 150 }
                         Button { visible: !modelData.inUse; text: "Connect"
-                            onClicked: root.known.includes(modelData.ssid) ? root.run(["nmcli", "connection", "up", "id", modelData.ssid])
+                            onClicked: root.known[modelData.ssid] !== undefined ? root.run(["nmcli", "connection", "up", "id", root.known[modelData.ssid]])
                                 : modelData.secure ? root.asking = modelData.ssid : root.run(["nmcli", "dev", "wifi", "connect", modelData.ssid]) }
                     }
                 }

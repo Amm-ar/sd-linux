@@ -1,0 +1,5 @@
+#!/bin/sh
+# sd-lock — lock the screen and wait until the lock is on screen (swayidle's before-sleep runs it: never wake unlocked).
+ipc=$(dirname "$(readlink -f "$0")")/sd-shell-ipc
+"$ipc" lock now
+for _ in $(seq 30); do [ "$("$ipc" lock isSecure 2>/dev/null)" = true ] && exit 0; sleep 0.1; done

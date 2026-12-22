@@ -14,9 +14,12 @@ import qs.polkit
 import qs.lock
 import qs.spotlight
 import qs.settings
+import qs.extras
 
 // sd-shell: a Mac-style desktop on labwc, written for sd-linux.
 ShellRoot {
+    // Deploys restart the service: a hot reload left IPC answering "not ready" (no idle lock, no keys).
+    settings.watchFiles: false
     Variants { model: Quickshell.screens; Wallpaper {} }
     Variants { model: Quickshell.screens; MenuBar {} }
     Variants { model: Quickshell.screens; Dock {} }
@@ -29,6 +32,9 @@ ShellRoot {
     Variants { model: Quickshell.screens; Spotlight {} }
     Auth {}
     SettingsWindow {}
+    Clipboard {}
+    Clean {}
+    readonly property bool touch: Touch.device.length >= 0 // starts the touchscreen's gestures
     // The screens' scale, from System Settings › Displays, set at start and on every change.
     Process {
         id: scaler
@@ -48,7 +54,7 @@ ShellRoot {
     // Idle and sleep, as a Mac: the screen locks after Settings' minutes idle (never at 0) and before sleep.
     Process {
         id: idle
-        readonly property string lock: Quickshell.shellDir + "/bin/sd-shell-ipc lock now"
+        readonly property string lock: Quickshell.shellDir + "/bin/sd-lock"
         running: true
         command: ["swayidle", "-w"].concat(Settings.data.lockAfter > 0 ? ["timeout", String(Settings.data.lockAfter * 60), idle.lock] : [],
             ["before-sleep", idle.lock, "lock", idle.lock])

@@ -9,7 +9,7 @@ PanelWindow {
     id: root
     required property ShellScreen modelData
     screen: modelData
-    visible: Shell.notificationCenterOpen
+    visible: Shell.notificationCenterOpen && screen === Quickshell.screens[0]
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
@@ -94,7 +94,7 @@ PanelWindow {
                 MouseArea {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     width: clear.implicitWidth + 16; height: 22
-                    onClicked: root.items.forEach(n => n.dismiss())
+                    onClicked: root.items.forEach(n => Notifications.dismiss(n))
                     Rectangle { anchors.fill: parent; radius: 11; color: Theme.popover; border.width: 1; border.color: Theme.hairline }
                     Text { id: clear; anchors.centerIn: parent; text: "Clear All"; color: Theme.text; font.family: Theme.font; font.pixelSize: 11 }
                 }
@@ -108,9 +108,9 @@ PanelWindow {
                     height: body.height
                     hoverEnabled: true
                     onClicked: {
-                        const action = card.modelData.actions.find(a => a.identifier === "default") ?? card.modelData.actions[0]
+                        const action = card.modelData.actions.find(a => a.identifier === "default")
                         action?.invoke()
-                        card.modelData.dismiss()
+                        Notifications.dismiss(card.modelData)
                     }
                     Rectangle {
                         id: body
@@ -128,13 +128,13 @@ PanelWindow {
                         Column {
                             id: words
                             anchors { left: icon.right; leftMargin: 10; right: parent.right; rightMargin: 12; top: parent.top; topMargin: 10 }
-                            Text { width: parent.width; elide: Text.ElideRight; text: card.modelData.summary || card.modelData.appName; color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
-                            Text { width: parent.width; text: card.modelData.body; visible: text.length > 0; wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight; color: Theme.text; font.family: Theme.font; font.pixelSize: 12 }
+                            Text { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: card.modelData.summary || card.modelData.appName; color: Theme.text; font.family: Theme.font; font.pixelSize: 12; font.weight: Font.DemiBold }
+                            Text { width: parent.width; textFormat: Text.PlainText; text: card.modelData.body; visible: text.length > 0; wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight; color: Theme.text; font.family: Theme.font; font.pixelSize: 12 }
                         }
                         MouseArea {
                             visible: card.containsMouse
                             x: -6; y: -6; width: 20; height: 20
-                            onClicked: card.modelData.dismiss()
+                            onClicked: Notifications.dismiss(card.modelData)
                             Rectangle { anchors.fill: parent; radius: 10; color: Theme.popover; border.width: 1; border.color: Theme.hairline }
                             Symbol { anchors.centerIn: parent; text: "close"; size: 12 }
                         }

@@ -104,7 +104,7 @@ PanelWindow {
             Keys.onEscapePressed: Shell.spotlightOpen = false
             Keys.onReturnPressed: root.open(root.current)
             Keys.onEnterPressed: root.open(root.current)
-            Keys.onDownPressed: root.current = Math.min(root.results.length - 1, root.current + 1)
+            Keys.onDownPressed: root.current = Math.max(0, Math.min(Math.min(14, root.results.length) - 1, root.current + 1))
             Keys.onUpPressed: root.current = Math.max(0, root.current - 1)
             Text { visible: field.text.length === 0; anchors.verticalCenter: parent.verticalCenter; text: "Spotlight Search"
                 color: Theme.textTertiary; font: field.font }

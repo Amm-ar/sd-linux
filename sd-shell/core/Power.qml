@@ -31,22 +31,28 @@ Singleton {
         Quickshell.execDetached(["pkexec", root.limits, "fan", root.fanQuiet && !root.fanHot ? "quiet" : "auto"])
     }
 
+    // Labelled readings, one per line: a machine without coretemp or a ThinkPad fan just lacks that line.
+    property bool fanControl: false
     Process {
         id: read
-        command: ["sh", "-c", "cat /sys/class/power_supply/BAT0/charge_control_end_threshold 2>/dev/null || echo 100; "
-            + "powerprofilesctl get 2>/dev/null || echo balanced; "
-            + "for h in /sys/class/hwmon/hwmon*; do [ \"$(cat $h/name)\" = coretemp ] && cat $h/temp1_input && break; done; "
-            + "sed -n 's/^speed:[[:space:]]*//p' /proc/acpi/ibm/fan 2>/dev/null || echo 0"]
+        command: ["sh", "-c", "echo stop=$(cat /sys/class/power_supply/BAT0/charge_control_end_threshold 2>/dev/null); "
+            + "echo profile=$(powerprofilesctl get 2>/dev/null); "
+            + "for h in /sys/class/hwmon/hwmon*; do case \"$(cat $h/name)\" in coretemp|k10temp|zenpower) echo temp=$(cat $h/temp1_input); break;; esac; done; "
+            + "[ -w /proc/acpi/ibm/fan ] || grep -q '^commands:' /proc/acpi/ibm/fan 2>/dev/null && echo fanctl=1; "
+            + "echo rpm=$(sed -n 's/^speed:[[:space:]]*//p' /proc/acpi/ibm/fan 2>/dev/null)"]
         stdout: StdioCollector { onStreamFinished: {
-            const l = text.trim().split("\n")
-            root.chargeStop = Number(l[0]) || 100
-            root.lowPower = l[1] === "power-saver"
-            root.cpuTemp = Math.round(Number(l[2] ?? 0) / 1000)
-            root.fanRpm = Number(l[3] ?? 0)
+            const v = {}
+            for (const line of text.split("\n")) { const i = line.indexOf("="); if (i > 0) v[line.slice(0, i)] = line.slice(i + 1) }
+            root.chargeStop = Number(v.stop) || 100
+            root.lowPower = v.profile === "power-saver"
+            root.cpuTemp = Math.round(Number(v.temp || 0) / 1000)
+            root.fanRpm = Number(v.rpm) || 0
+            root.fanControl = v.fanctl === "1"
+            if (!root.fanControl) return
             if (root.fanQuiet && !root.fanHot && root.cpuTemp > 75) { root.fanHot = true; root.applyFan() }
             else if (root.fanHot && root.cpuTemp < 65) { root.fanHot = false; root.applyFan() }
         } }
     }
     Timer { interval: 5000; running: true; repeat: true; triggeredOnStart: true; onTriggered: read.running = true }
-    Timer { interval: 60000; running: root.fanQuiet && !root.fanHot; repeat: true; triggeredOnStart: true; onTriggered: root.applyFan() }
+    Timer { interval: 60000; running: root.fanControl && root.fanQuiet && !root.fanHot; repeat: true; triggeredOnStart: true; onTriggered: root.applyFan() }
 }

@@ -81,6 +81,9 @@
     <keybind key="W-Return"><action name="Execute" command="kitty" /></keybind>
     <keybind key="W-e"><action name="Execute" command="nautilus" /></keybind>
     <keybind key="W-b"><action name="Execute" command="firefox-esr" /></keybind>
+    <keybind key="W-v"><action name="Execute" command="sd-shell-ipc clipboard toggle" /></keybind>
+    <keybind key="W-A-c"><action name="Execute" command="sd-shell-ipc clean start" /></keybind>
+    <keybind key="XF86Launch3"><action name="Execute" command="sd-shell-ipc clean start" /></keybind>
     <keybind key="W-A-m"><action name="Iconify" /></keybind>
 
     <keybind key="XF86AudioRaiseVolume" allowWhenLocked="yes"><action name="Execute" command="sd-shell-ipc osd volumeUp" /></keybind>

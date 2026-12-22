@@ -124,7 +124,7 @@ M
     [ -n "$win" ] && DISPLAY=":$n" xdotool windowmove "$win" 0 0 windowsize "$win" "${size%x*}" "${size#*x}" windowfocus "$win"
     if [ -n "${SD_SHELL:-}" ]; then # sd-shell, our own, with Debian's quickshell
         mkdir -p "$H/.config/sd-shell"; [ -f "$HOME/.config/sd-shell/settings.json" ] && cp "$HOME/.config/sd-shell/settings.json" "$H/.config/sd-shell/"
-        start_inside shell env QS_DISABLE_CRASH_HANDLER=1 qs -n -p "$REPO/sd-shell"
+        start_inside shell env QS_DISABLE_CRASH_HANDLER=1 QML_DISABLE_DISTANCEFIELD=1 qs -n -p "$REPO/sd-shell"
         sleep "${SETTLE:-4}"; echo "shell log: $B/shell.log"; exit 0
     fi
     qs=$(ls -d "$HOME"/.local/share/inir/runtime/*/bin/qs 2>/dev/null | sort -V | tail -n1) # inir brings its own newer Qt

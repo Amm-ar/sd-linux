@@ -16,6 +16,6 @@ Column {
         Field { label: "Waiting"; detail: "Click the clock in the menu bar to see them"
             Row { spacing: 10
                 Value { anchors.verticalCenter: parent.verticalCenter; text: Array.from(Notifications.list ?? []).length }
-                Button { text: "Clear All"; onClicked: Array.from(Notifications.list ?? []).forEach(n => n.dismiss()) } } }
+                Button { text: "Clear All"; onClicked: Array.from(Notifications.list ?? []).forEach(n => Notifications.dismiss(n)) } } }
     }
 }
