@@ -17,6 +17,49 @@ Singleton {
     property string sessionActionRequest: ""
     onWornChanged: if (!worn) sessionActionRequest = ""
 
+    // ── A look per session ──
+    // labwc is the Mac-style desktop: a menu bar and a Dock at the bottom; Niri and the others keep their own. These
+    // keys are set aside for the session left and brought back for the one entered. labwc starts from macLook.
+    readonly property var sessionLookKeys: ["iris.bar.layout", "iris.bar.strip", "iris.bar.notch", "iris.bar.height",
+        "iris.bar.composition", "iris.bar.fullStart", "iris.bar.fullCenter", "iris.bar.fullEnd", "iris.bar.windowShows",
+        "iris.bar.clockStyle", "iris.dock.enable", "iris.dock.position", "iris.dock.autoHide", "iris.dock.magnification",
+        "iris.dock.material", "iris.dock.notch", "iris.dock.iconSize", "iris.dock.reserveSpace",
+        "performance.lowPower", "background.effects.enableBlur", "iris.appearance.glass.mode", "iris.appearance.glass.tint"]
+    readonly property var macLook: ({
+        "iris.bar.layout": "menubar", "iris.bar.strip": "band", "iris.bar.notch": false, "iris.bar.height": 32,
+        "iris.bar.composition": "unified", "iris.bar.fullStart": ["system", "window"], "iris.bar.fullCenter": ["island"],
+        "iris.bar.fullEnd": ["tray", "battery", "network", "controls", "time"], "iris.bar.windowShows": "app",
+        "iris.bar.clockStyle": "dateTime", "iris.dock.enable": true, "iris.dock.position": "bottom", "iris.dock.autoHide": false,
+        "iris.dock.magnification": true, "iris.dock.material": "glass", "iris.dock.notch": false, "iris.dock.iconSize": 48,
+        "iris.dock.reserveSpace": true,
+        // Glass over the wallpaper, as a Mac's bar, Dock and menus; low power would switch every effect off.
+        "performance.lowPower": false, "background.effects.enableBlur": false, "iris.appearance.glass.mode": "wallpaper",
+        "iris.appearance.glass.tint": 34
+    })
+    property bool _lookSet: false
+    readonly property bool _lookCanSet: root.worn && Config.ready && CompositorService.compositor.length > 0
+    on_LookCanSetChanged: if (root._lookCanSet && !root._lookSet) Qt.callLater(root.setSessionLook)
+    Component.onCompleted: if (root._lookCanSet) Qt.callLater(root.setSessionLook)
+
+    function setSessionLook(): void {
+        if (root._lookSet) return
+        root._lookSet = true
+        const now = CompositorService.isLabwc ? "labwc" : "tiling"
+        const last = String(Config.getNestedValue("iris.sessionLookOf", "") ?? "")
+        if (last === now) return
+        if (last.length === 0 && now !== "labwc") { Config.setNestedValue("iris.sessionLookOf", now); return }
+        let looks = {}
+        try { looks = JSON.parse(String(Config.getNestedValue("iris.sessionLooks", "") || "{}")) } catch (e) { looks = {} }
+        const leaving = {}
+        for (const key of root.sessionLookKeys) leaving[key] = Config.getNestedValue(key, null)
+        looks[last.length > 0 ? last : "tiling"] = leaving
+        const next = looks[now] ?? (now === "labwc" ? root.macLook : null)
+        const updates = { "iris.sessionLooks": JSON.stringify(looks), "iris.sessionLookOf": now }
+        if (next) for (const key of root.sessionLookKeys) if (next[key] !== undefined && next[key] !== null) updates[key] = next[key]
+        console.info("[IrisState] session look:", last || "none", "->", now)
+        Config.setNestedValues(updates)
+    }
+
     property real levelQuietUntil: 0
     function quietLevels(): void { root.levelQuietUntil = Date.now() + 700 }
 

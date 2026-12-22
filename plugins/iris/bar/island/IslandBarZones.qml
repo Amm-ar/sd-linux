@@ -335,6 +335,7 @@ Item {
                     : entry.modelData === "time" ? timeEntry
                     : entry.modelData === "traffic" ? trafficEntry
                     : entry.modelData === "dockApps" ? appsEntry
+                    : entry.modelData === "system" ? systemEntry
                     : ["leftPanel", "rightPanel"].includes(entry.modelData) ? panelEntry
                     : entry.modelData === "tray" && zones.trayApps ? trayEntry : pieceEntry
                 Binding {
@@ -731,6 +732,15 @@ Item {
     }
 
     Component {
+        id: systemEntry
+        IslandSystemMenu {
+            vertical: zones.vertical
+            size: zones.pieceSize
+            face: Math.round(zones.faceBox * 0.62)
+        }
+    }
+
+    Component {
         id: appsEntry
         IslandApps {
             vertical: zones.vertical
@@ -981,7 +991,11 @@ Item {
                 const tail = id.split(".").pop() ?? id
                 return tail.length === 0 ? "" : tail.charAt(0).toUpperCase() + tail.slice(1)
             }
-            readonly property real iconSize: Math.round(18 * zones.d)
+            // "app": only the app's name, bold, as a Mac's menu bar has it.
+            readonly property bool nameOnly: !zones.vertical && String(Config.options?.iris?.bar?.windowShows ?? "full") === "app"
+            readonly property string entryName: current.nameOnly && current.window
+                ? (IrisPieces.appName(AppSearch.lookupDesktopEntry(String(current.window.app_id ?? ""))) || current.appName) : ""
+            readonly property real iconSize: current.nameOnly ? 0 : Math.round(18 * zones.d)
             readonly property real pad: Math.round(8 * zones.d)
             readonly property bool buttons: !zones.vertical && CompositorService.isNiri && (Config.options?.iris?.bar?.windowButtons ?? true)
                 && current.ours.length > 0
@@ -990,14 +1004,15 @@ Item {
             // With the apps in the bar, their icons say which one is in use: only its buttons stay, where needed.
             readonly property bool slim: zones.entries.some(list => list.includes("dockApps"))
             readonly property real maxTitle: Math.round(Math.min(280 * zones.d, zones.length * (current.buttons ? 0.16 : 0.22)))
-            implicitWidth: !current.window ? 0 : current.slim ? (current.buttons ? lights.width + Math.round(4 * zones.d) : 0)
+            implicitWidth: !current.window ? 0 : current.nameOnly ? current.pad * 2 + Math.min(current.maxTitle, label.implicitWidth)
+                : current.slim ? (current.buttons ? lights.width + Math.round(4 * zones.d) : 0)
                 : zones.vertical ? zones.pieceSize
                 : current.pad * 2 + current.iconSize + (label.text.length > 0 ? Math.round(8 * zones.d) + Math.min(current.maxTitle, label.implicitWidth) : 0)
                     + (current.buttons ? lights.width + Math.round(6 * zones.d) : 0)
-            implicitHeight: !current.window || current.slim && !current.buttons ? 0 : zones.pieceSize
+            implicitHeight: !current.window || current.slim && !current.nameOnly && !current.buttons ? 0 : zones.pieceSize
             SmartAppIcon {
                 id: icon
-                visible: !current.slim
+                visible: !current.slim && !current.nameOnly
                 x: zones.vertical ? Math.round((parent.width - width) / 2) : current.pad
                 anchors.verticalCenter: parent.verticalCenter
                 icon: IrisPieces.appIcon(String(current.window?.app_id ?? ""))
@@ -1006,18 +1021,19 @@ Item {
             }
             IrisText {
                 id: label
-                visible: !zones.vertical && !current.slim
+                visible: !zones.vertical && (!current.slim || current.nameOnly)
                 anchors.left: icon.right
-                anchors.leftMargin: Math.round(8 * zones.d)
+                anchors.leftMargin: current.nameOnly ? current.pad - icon.x - icon.width : Math.round(8 * zones.d)
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(current.maxTitle, implicitWidth)
-                text: zones.named && current.appName.length > 0
+                text: current.nameOnly ? current.entryName
+                    : zones.named && current.appName.length > 0
                     ? current.appName + (current.title.length > 0 && current.title !== current.appName ? "  <font color=\"" + IrisStyle.textSecondary + "\">" + current.title.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</font>" : "")
                     : current.title
-                textFormat: zones.named ? Text.StyledText : Text.PlainText
+                textFormat: zones.named && !current.nameOnly ? Text.StyledText : Text.PlainText
                 color: current.light ? IrisStyle.inkOnLight : IrisStyle.text
                 font.pixelSize: IrisStyle.typeLabel
-                font.weight: IrisStyle.weight(zones.named ? Font.DemiBold : Font.Medium)
+                font.weight: IrisStyle.weight(current.nameOnly ? Font.Bold : zones.named ? Font.DemiBold : Font.Medium)
                 elide: Text.ElideRight
             }
             Row {

@@ -2086,6 +2086,8 @@
                 }
             }
         },
+        "sessionLooks": "",
+        "sessionLookOf": "",
         "bar": {
             "position": "top",
             "composition": "cluster",
@@ -2096,6 +2098,7 @@
             "clockScale": 100,
             "windowButtons": true,
             "windowButtonsOn": "window",
+            "windowShows": "full",
             "batteryTime": true,
             "clockAccent": "highlight",
             "padding": 100,

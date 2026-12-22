@@ -9,7 +9,7 @@
 # Bluetooth is a pretend one too (fakes/fake_bluez.py): kill -USR1 on bluez.pid makes a phone ask to pair.
 # No audio, battery or touchscreen inside, and its settings are a throwaway copy. The modem is a pretend one
 # (fakes/fake_mm.py): `kill -USR1 $(cat ~/.cache/sd-linux-virtual/mm.pid)` delivers an SMS. 
-# CONFIG=default starts from the repo's settings instead of a copy of yours. SD_VIRTUAL=DIR lets two run side by side.
+# CONFIG=default starts from the repo's settings instead of a copy of yours, CONFIG=FILE from that file. SD_VIRTUAL=DIR lets two run side by side.
 # Touch: a line (edgeRight, pinch3) in ~/.touch. Needs xvfb, xdotool, grim and niri or labwc.
 set -u
 B=${SD_VIRTUAL:-${XDG_CACHE_HOME:-$HOME/.cache}/sd-linux-virtual}; R=$B/run; H=$B/home; WM=${SD_COMPOSITOR:-$(cat "$B/wm" 2>/dev/null)}; WM=${WM:-niri}; REPO=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
@@ -90,6 +90,7 @@ M
         id=$(basename "$l"); if [ -d "$H/.local/share/inir/plugins/$id" ]; then ln -sfn "$H/.local/share/inir/plugins/$id" "$l"; else rm -f "$l"; fi; done
     cp -r "$HOME/.config/inir" "$H/.config/"; cp "$HOME/.config/kdeglobals" "$H/.config/" 2>/dev/null
     [ "${CONFIG:-}" = default ] && cp "$REPO/defaults/config.json" "$H/.config/inir/config.json"
+    [ -f "${CONFIG:-}" ] && cp "$CONFIG" "$H/.config/inir/config.json"
     ln -s inir "$H/.config/illogical-impulse"
     mkdir -p "$H/.local/state/quickshell/user"; cp -r "$HOME/.local/state/quickshell/user/generated" "$H/.local/state/quickshell/user/"
     echo done > "$H/.local/state/quickshell/user/first_run.txt"

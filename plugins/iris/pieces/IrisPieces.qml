@@ -268,7 +268,7 @@ QtObject {
         { id: "status", label: "Status", tone: 0.5, kinds: ["notifications", "controls", "sound", "mic", "network", "bluetooth", "vpn",
             "battery", "keyboard", "vitals", "updates", "shellUpdate", "traffic"] },
         { id: "tools", label: "Media and tools", tone: 1, kinds: ["media", "visualizer", "tray", "tools", "focus", "awake", "nightLight",
-            "capture", "wallpaper", "power", "anime", "watching", "dockApps"] }
+            "capture", "wallpaper", "power", "system", "anime", "watching", "dockApps"] }
     ]
     // Each copy keeps its own ID when the person moves or removes it. Existing unsuffixed IDs stay valid.
     function barKind(id: string): string { return id.replace(/^(visualizer|divider):[0-9]+$/, "$1") }
@@ -287,6 +287,7 @@ QtObject {
         { id: "leftPanel", label: "Focus panel", description: "Focus panel" },
         { id: "rightPanel", label: "Today panel", description: "Today panel" },
         { id: "traffic", label: "Traffic", description: "Network" },
+        { id: "system", label: "System menu", description: "About, settings, sleep, restart, shut down, lock and log out." },
         { id: "dockApps", label: "Applications", description: "Pinned apps keep their place while open." },
         { id: "island", label: "Island", description: "The clock and whatever is live; always on the bar." },
         { id: "window", label: "Current window", description: "The focused window's app and title." },

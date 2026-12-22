@@ -297,6 +297,9 @@ JsonObject {
             property JsonObject osd: JsonObject { property int radius: 0; property string light: "inherit"; property int speed: 100; property string morph: ""; property string material: "" }
         }
     }
+    // The bar and Dock each session keeps (IrisState.sessionLookKeys), as JSON: { "labwc": {…}, "tiling": {…} }.
+    property string sessionLooks: ""
+    property string sessionLookOf: "" // the session they were last set for: "labwc" or "tiling"
     property JsonObject bar: JsonObject {
         property string position: "top" // "top", "bottom", "left" or "right"
         property string composition: "cluster" // "unified" or "cluster"
@@ -308,6 +311,7 @@ JsonObject {
         property int clockScale: 100 // resting clock and date size, %
         property bool windowButtons: true // minimize, maximize and close beside the current window's title
         property string windowButtonsOn: "window" // "window" (inside it, the bar for apps without room) or "bar"
+        property string windowShows: "full" // "full" (icon, app and title) or "app" (only the app's name, as on a Mac)
         property bool batteryTime: true // on battery, the bar's battery shows the time left beside its charge
         property string clockAccent: "highlight" // time separator and day number: "highlight", "accent", "wallpaper" or "plain"
         property int padding: 100 // room around the resting Island's content, %
