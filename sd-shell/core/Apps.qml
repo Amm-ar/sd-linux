@@ -15,8 +15,12 @@ Singleton {
         return map
     }
     // The exact desktop id first (pinned apps are stored by it), then Quickshell's guess from a window's app id.
+    // The shell's own window is System Settings: its name, its icon, and opening it.
+    readonly property var settingsApp: ({ id: "sd-settings", name: "System Settings", icon: "org.gnome.Settings",
+        execute: () => Shell.openSettings("") })
     function entryFor(appId: string): var {
         if (!appId) return null
+        if (/^(org\.)?quickshell$|^sd-settings$/i.test(appId)) return root.settingsApp
         return root.byId[String(appId).toLowerCase()] ?? DesktopEntries.heuristicLookup(appId)
     }
     function nameOf(appId: string): string { return root.entryFor(appId)?.name || appId }

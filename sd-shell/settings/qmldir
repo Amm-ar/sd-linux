@@ -1,0 +1,9 @@
+module qs.settings
+Group 1.0 Group.qml
+Field 1.0 Field.qml
+Switch 1.0 Switch.qml
+Choice 1.0 Choice.qml
+Slider 1.0 Slider.qml
+Value 1.0 Value.qml
+Button 1.0 Button.qml
+SettingsWindow 1.0 SettingsWindow.qml

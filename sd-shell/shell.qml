@@ -13,6 +13,7 @@ import qs.notifications
 import qs.polkit
 import qs.lock
 import qs.spotlight
+import qs.settings
 
 // sd-shell: a Mac-style desktop on labwc, written for sd-linux.
 ShellRoot {
@@ -27,13 +28,30 @@ ShellRoot {
     Variants { model: Quickshell.screens; NotificationCenter {} }
     Variants { model: Quickshell.screens; Spotlight {} }
     Auth {}
-    Lock {}
-    // Idle and sleep, as a Mac: the screen locks after 5 minutes idle and before sleep (logind's lock asks the same).
+    SettingsWindow {}
+    // The screens' scale, from System Settings › Displays, set at start and on every change.
     Process {
+        id: scaler
+        command: ["sh", "-c", "for o in $(wlr-randr | awk '/^[^ ]/{print $1}'); do wlr-randr --output \"$o\" --scale \"$1\"; done", "sd-scale",
+            String(Settings.data.scale)]
+        Component.onCompleted: if (Settings.ready) running = true
+    }
+    Connections {
+        target: Settings
+        function onReadyChanged(): void { if (Settings.ready) scaler.running = true }
+    }
+    Connections {
+        target: Settings.data
+        function onScaleChanged(): void { scaler.running = false; scaler.running = true }
+    }
+    Lock {}
+    // Idle and sleep, as a Mac: the screen locks after Settings' minutes idle (never at 0) and before sleep.
+    Process {
+        id: idle
+        readonly property string lock: Quickshell.shellDir + "/bin/sd-shell-ipc lock now"
         running: true
-        command: ["swayidle", "-w",
-            "timeout", "300", Quickshell.shellDir + "/bin/sd-shell-ipc lock now",
-            "before-sleep", Quickshell.shellDir + "/bin/sd-shell-ipc lock now",
-            "lock", Quickshell.shellDir + "/bin/sd-shell-ipc lock now"]
+        command: ["swayidle", "-w"].concat(Settings.data.lockAfter > 0 ? ["timeout", String(Settings.data.lockAfter * 60), idle.lock] : [],
+            ["before-sleep", idle.lock, "lock", idle.lock])
+        onCommandChanged: { running = false; running = true }
     }
 }

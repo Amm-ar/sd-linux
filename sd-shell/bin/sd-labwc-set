@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""sd-labwc-set KEY VALUE — change one of labwc's settings the way System Settings asks, then reload labwc.
+KEY: tap | naturalScroll (yes/no), repeatRate | repeatDelay (a number). Both rc.xml and its sd-shell copy change."""
+import os, re, subprocess, sys
+TAGS = {"tap": r"(yes|no)", "naturalScroll": r"(yes|no)", "repeatRate": r"\d+", "repeatDelay": r"\d+"}
+if len(sys.argv) != 3 or sys.argv[1] not in TAGS or not re.fullmatch(TAGS[sys.argv[1]], sys.argv[2]):
+    sys.exit(__doc__)
+key, value = sys.argv[1:]
+base = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "labwc")
+for name in ("rc.xml", "rc.xml.sd"):
+    path = os.path.join(base, name)
+    if not os.path.isfile(path):
+        continue
+    text = open(path, encoding="utf-8").read()
+    new, n = re.subn(rf"<{key}>[^<]*</{key}>", f"<{key}>{value}</{key}>", text)
+    if n and new != text:
+        with open(path + ".part", "w", encoding="utf-8") as f:
+            f.write(new)
+        os.replace(path + ".part", path)
+subprocess.run(["labwc", "--reconfigure"], check=False)

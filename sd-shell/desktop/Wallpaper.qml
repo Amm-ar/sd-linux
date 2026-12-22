@@ -89,7 +89,7 @@ PanelWindow {
     readonly property int cellH: 92
     readonly property int perColumn: Math.max(1, Math.floor((desk.height - Theme.menuBarHeight - 110) / desk.cellH))
     Repeater {
-        model: files
+        model: Settings.data.desktopIcons ? files : null
         delegate: MouseArea {
             id: item
             required property int index

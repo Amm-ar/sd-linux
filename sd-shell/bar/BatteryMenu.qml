@@ -13,7 +13,7 @@ PopupWindow {
     anchor.rect.x: opener ? opener.width - implicitWidth : 0
     grabFocus: true
     color: "transparent"
-    implicitWidth: 270
+    implicitWidth: 310
     implicitHeight: column.implicitHeight + 16
     readonly property var battery: UPower.displayDevice
     readonly property bool charging: root.battery?.state === UPowerDeviceState.Charging
@@ -69,10 +69,10 @@ PopupWindow {
                 Row {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     Repeater {
-                        model: [80, 90, 100]
+                        model: [80, 85, 90, 95, 100]
                         delegate: MouseArea {
                             required property int modelData
-                            width: 46; height: 22
+                            width: 40; height: 22
                             onClicked: Power.setChargeLimit(modelData)
                             Rectangle { anchors.fill: parent; anchors.margins: 1; radius: 6
                                 color: Power.chargeStop === parent.modelData ? Theme.accent : Theme.hover }

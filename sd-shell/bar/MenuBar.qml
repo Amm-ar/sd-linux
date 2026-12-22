@@ -78,6 +78,7 @@ PanelWindow {
             readonly property real level: UPower.displayDevice?.percentage ?? 0
             readonly property bool charging: UPower.displayDevice?.state === UPowerDeviceState.Charging
             Text {
+                visible: Settings.data.batteryPercent
                 anchors.verticalCenter: parent.verticalCenter
                 text: Math.round(battery.level * 100) + "%"
                 color: Theme.text; font.family: Theme.font; font.pixelSize: Theme.textSize

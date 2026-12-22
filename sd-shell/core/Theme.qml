@@ -17,6 +17,8 @@ Singleton {
     readonly property color menuBar: dark ? "#262626" : "#f2f2f2"
     readonly property color popover: dark ? "#2c2c2e" : "#f6f6f6"
     readonly property color grouped: dark ? "#2c2c2e" : "#ffffff"
+    readonly property color sidebar: dark ? "#262628" : "#e8e8ea"
+    readonly property color content: dark ? "#1e1e1e" : "#f2f2f4"
     readonly property color dock: dark ? "#2c2c2ef2" : "#f6f6f6f2"
     readonly property color hairline: dark ? "#3a3a3c" : "#d1d1d6"
     readonly property color hover: dark ? "#ffffff1f" : "#0000000f"
@@ -25,7 +27,11 @@ Singleton {
     readonly property color textSecondary: dark ? "#a1a1a6" : "#6e6e73"
     readonly property color textTertiary: dark ? "#6e6e73" : "#a1a1a6"
     // System colours
-    readonly property color accent: dark ? "#0a84ff" : "#007aff"
+    // The accent macOS lets you choose in Appearance, in its light and dark tones.
+    readonly property var accents: ({
+        blue: ["#007aff", "#0a84ff"], purple: ["#953d96", "#a550a7"], pink: ["#e0408a", "#f74f9e"], red: ["#e0383e", "#ff5257"],
+        orange: ["#f7821b", "#f7821b"], yellow: ["#ffc600", "#ffc600"], green: ["#62ba46", "#62ba46"], graphite: ["#8c8c8c", "#8c8c8c"] })
+    readonly property color accent: (root.accents[Settings.data.accent] ?? root.accents.blue)[dark ? 1 : 0]
     readonly property color green: dark ? "#30d158" : "#28cd41"
     readonly property color orange: dark ? "#ff9f0a" : "#ff9500"
     readonly property color red: dark ? "#ff453a" : "#ff3b30"

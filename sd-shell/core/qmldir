@@ -6,3 +6,4 @@ Symbol 1.0 Symbol.qml
 singleton Shell 1.0 Shell.qml
 singleton Power 1.0 Power.qml
 singleton Panes 1.0 Panes.qml
+singleton Account 1.0 Account.qml

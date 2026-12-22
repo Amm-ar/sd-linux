@@ -1,0 +1,41 @@
+#!/bin/sh
+# sd-fonts — the system's fonts as a Mac's, from free look-alikes: Inter for SF Pro, IBM Plex Sans Arabic for SF Arabic,
+# JetBrains Mono for SF Mono. Installs them, makes them the defaults (fontconfig, GTK, KDE/Qt). Safe to run again.
+set -eu
+here=$(dirname "$(readlink -f "$0")")/..
+data=${XDG_DATA_HOME:-$HOME/.local/share}; config=${XDG_CONFIG_HOME:-$HOME/.config}
+dest="$data/fonts/sd-linux"; mkdir -p "$dest"
+cp -u "$here"/fonts/ibm-plex-sans-arabic/*.ttf "$here"/fonts/ibm-plex-sans-arabic/OFL.txt "$dest/" 2>/dev/null || true
+# Inter: kept here too, wherever it came from (inir put it in fonts/inir/inter)
+for f in "$data"/fonts/inir/inter/Inter-*.ttf "$data"/fonts/inir/inter/InterDisplay-*.ttf; do [ -f "$f" ] && cp -u "$f" "$dest/"; done
+mkdir -p "$config/fontconfig/conf.d"
+cat > "$config/fontconfig/conf.d/60-sd-linux-fonts.conf" <<'X'
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<!-- sd-linux: a Mac's system fonts from free look-alikes (bin/sd-fonts). -->
+<fontconfig>
+  <alias binding="strong"><family>sans-serif</family><prefer><family>Inter</family><family>IBM Plex Sans Arabic</family></prefer></alias>
+  <alias binding="strong"><family>system-ui</family><prefer><family>Inter</family><family>IBM Plex Sans Arabic</family></prefer></alias>
+  <alias binding="strong"><family>monospace</family><prefer><family>JetBrains Mono</family><family>IBM Plex Sans Arabic</family></prefer></alias>
+  <!-- Arabic text, whatever font asked for it, in the Arabic face -->
+  <match target="pattern">
+    <test name="lang" compare="contains"><string>ar</string></test>
+    <edit name="family" mode="prepend" binding="strong"><string>IBM Plex Sans Arabic</string></edit>
+  </match>
+  <!-- Inter has no Arabic: its fallback is the Arabic face, not DejaVu -->
+  <alias><family>Inter</family><default><family>IBM Plex Sans Arabic</family></default></alias>
+</fontconfig>
+X
+fc-cache -f "$dest" >/dev/null 2>&1 || true
+if command -v gsettings >/dev/null; then
+    gsettings set org.gnome.desktop.interface font-name 'Inter 10'
+    gsettings set org.gnome.desktop.interface document-font-name 'Inter 10'
+    gsettings set org.gnome.desktop.interface monospace-font-name 'JetBrains Mono 10'
+fi
+if command -v kwriteconfig6 >/dev/null; then
+    for key in font menuFont toolBarFont; do kwriteconfig6 --file kdeglobals --group General --key "$key" "Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"; done
+    kwriteconfig6 --file kdeglobals --group General --key smallestReadableFont "Inter,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+    kwriteconfig6 --file kdeglobals --group WM --key activeFont "Inter,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1"
+    kwriteconfig6 --file kdeglobals --group General --key fixed "JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+fi
+echo "fonts: Inter, IBM Plex Sans Arabic, JetBrains Mono"

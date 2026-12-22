@@ -148,7 +148,7 @@ PanelWindow {
                         }
                     }
                     Rectangle {
-                        visible: slot.running
+                        visible: slot.running && Settings.data.dockDots
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: parent.height + 1
                         width: 4; height: 4; radius: 2

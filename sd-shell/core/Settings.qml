@@ -28,6 +28,12 @@ Singleton {
             property int dockGap: 3
             property bool clock24: true
             property bool fanQuiet: false
+            property int lockAfter: 5 // minutes idle before the screen locks; 0 never
+            property bool desktopIcons: true
+            property bool batteryPercent: true
+            property string userName: ""
+            property string accent: "blue"
+            property bool dockDots: true
         }
     }
 }
