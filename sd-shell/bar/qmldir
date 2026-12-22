@@ -1,0 +1,4 @@
+module qs.bar
+MenuBar 1.0 MenuBar.qml
+BarButton 1.0 BarButton.qml
+Menu 1.0 Menu.qml

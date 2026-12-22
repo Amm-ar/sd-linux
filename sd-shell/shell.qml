@@ -1,0 +1,15 @@
+//@ pragma UseQApplication
+//@ pragma IconTheme WhiteSur
+import QtQuick
+import Quickshell
+import qs.core
+import qs.bar
+import qs.dock
+import qs.desktop
+
+// sd-shell: a Mac-style desktop on labwc, written for sd-linux.
+ShellRoot {
+    Variants { model: Quickshell.screens; Wallpaper {} }
+    Variants { model: Quickshell.screens; MenuBar {} }
+    Variants { model: Quickshell.screens; Dock {} }
+}

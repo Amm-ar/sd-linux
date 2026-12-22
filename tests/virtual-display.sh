@@ -9,7 +9,7 @@
 # Bluetooth is a pretend one too (fakes/fake_bluez.py): kill -USR1 on bluez.pid makes a phone ask to pair.
 # No audio, battery or touchscreen inside, and its settings are a throwaway copy. The modem is a pretend one
 # (fakes/fake_mm.py): `kill -USR1 $(cat ~/.cache/sd-linux-virtual/mm.pid)` delivers an SMS. 
-# CONFIG=default starts from the repo's settings instead of a copy of yours, CONFIG=FILE from that file. SD_VIRTUAL=DIR lets two run side by side.
+# SD_SHELL=1 runs sd-shell (the repo's own) instead of inir. CONFIG=default starts from the repo's settings instead of a copy of yours, CONFIG=FILE from that file. SD_VIRTUAL=DIR lets two run side by side.
 # Touch: a line (edgeRight, pinch3) in ~/.touch. Needs xvfb, xdotool, grim and niri or labwc.
 set -u
 B=${SD_VIRTUAL:-${XDG_CACHE_HOME:-$HOME/.cache}/sd-linux-virtual}; R=$B/run; H=$B/home; WM=${SD_COMPOSITOR:-$(cat "$B/wm" 2>/dev/null)}; WM=${WM:-niri}; REPO=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
@@ -122,6 +122,11 @@ M
     if [ "$WM" = labwc ]; then win=$(DISPLAY=":$n" xwininfo -root -children | awk '/^ +0x/{print $1; exit}') # it has no name
     else win=$(DISPLAY=":$n" xdotool search --name niri | head -n1); fi
     [ -n "$win" ] && DISPLAY=":$n" xdotool windowmove "$win" 0 0 windowsize "$win" "${size%x*}" "${size#*x}" windowfocus "$win"
+    if [ -n "${SD_SHELL:-}" ]; then # sd-shell, our own, with Debian's quickshell
+        mkdir -p "$H/.config/sd-shell"; [ -f "$HOME/.config/sd-shell/settings.json" ] && cp "$HOME/.config/sd-shell/settings.json" "$H/.config/sd-shell/"
+        start_inside shell env QS_DISABLE_CRASH_HANDLER=1 qs -n -p "$REPO/sd-shell"
+        sleep "${SETTLE:-4}"; echo "shell log: $B/shell.log"; exit 0
+    fi
     qs=$(ls -d "$HOME"/.local/share/inir/runtime/*/bin/qs 2>/dev/null | sort -V | tail -n1) # inir brings its own newer Qt
     start_inside shell env QS_DISABLE_CRASH_HANDLER=1 INIR_DISABLE_HOT_RELOAD=1 INIR_LAST_GOOD_WAIT=10 "${qs:-qs}" -n -p "$H/.config/quickshell/inir"
     for _ in $(seq 60); do sleep 0.5; grep -qE "desktop still|\[Plugins\].*failed to load|Failed to load configuration" "$B/shell.log" && break; done; sleep "${SETTLE:-3}"
