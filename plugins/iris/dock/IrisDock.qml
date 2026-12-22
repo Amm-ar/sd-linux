@@ -298,7 +298,7 @@ Item {
             readonly property real dockHeight: root.iconSize + 18 * root.d
             // Notch: the body rests on the band's inner line and melts into it.
             // Plain: it floats, keeping its own air above the band.
-            readonly property real bodyAir: root.notch ? 0 : 10 * root.d
+            readonly property real bodyAir: root.notch ? 0 : Math.max(0, Math.min(40, Number(root.options?.gap ?? 10))) * root.d
             readonly property real edgeGap: IrisFrame.band + window.bodyAir
             readonly property real headroom: root.magnify ? root.iconSize * root.magnifyGain + 30 * root.d : 30 * root.d
             readonly property string material: {

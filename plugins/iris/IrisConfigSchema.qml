@@ -51,6 +51,7 @@ JsonObject {
         property list<string> items: ["widgets", "customize", "screenshot", "terminal", "settings", "restart", "poweroff", "reboot", "logout"]
     }
     property JsonObject dock: JsonObject {
+        property int gap: 10 // air between the Dock and its screen edge, when it floats
         property bool enable: true
         property bool autoHide: true
         property bool reserveSpace: true
@@ -311,6 +312,7 @@ JsonObject {
         property int clockScale: 100 // resting clock and date size, %
         property bool windowButtons: true // minimize, maximize and close beside the current window's title
         property string windowButtonsOn: "window" // "window" (inside it, the bar for apps without room) or "bar"
+        property bool batteryInline: false // the charge beside the battery's mark, on one line
         property string windowShows: "full" // "full" (icon, app and title) or "app" (only the app's name, as on a Mac)
         property bool batteryTime: true // on battery, the bar's battery shows the time left beside its charge
         property string clockAccent: "highlight" // time separator and day number: "highlight", "accent", "wallpaper" or "plain"

@@ -81,8 +81,10 @@ Item {
         const minutes = Math.round(Battery.timeToEmpty / 60), h = Math.floor(minutes / 60), m = minutes % 60
         return h > 0 ? Translation.tr("%1h %2m").arg(h).arg(String(m).padStart(2, "0")) : Translation.tr("%1m").arg(m)
     }
+    // A Mac's bar keeps the battery on one line too: its mark, then the charge beside it (iris.bar.batteryInline).
+    readonly property bool batteryInline: root.kind === "battery" && (Config.options?.iris?.bar?.batteryInline ?? false)
     readonly property bool inline: root.lane && (["notifications", "weather", "calendar", "updates", "vitals"].includes(root.kind)
-        || root.batteryTimed || root.kind === "visualizer" && !root.radialVisualizer)
+        || root.batteryTimed || root.batteryInline || root.kind === "visualizer" && !root.radialVisualizer)
     readonly property real laneWidth: root.inline ? Math.max(root.height, (faceLoader.item?.implicitWidth ?? 0) + 2 * Math.round(8 * root.d)) : root.height
     // What this piece opened (its card, its page, the Control Center) is showing: the plate stays lit, as a menu bar item does.
     property bool open: false
@@ -1183,6 +1185,13 @@ Item {
                         frame: root.inkFaint
                     }
                     Glyph {
+                        visible: root.kind === "battery" && Battery.isCharging
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "bolt"
+                        iconSize: Math.round(12 * root.d)
+                        color: root.legible(IrisStyle.identity.green, 3)
+                    }
+                    Glyph {
                         visible: root.kind !== "calendar" && root.kind !== "vitals" && root.kind !== "battery"
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.kind === "notifications" ? IrisPieces.glyphOf("notifications", inlineFace.count > 0 ? "notifications_active" : "")
@@ -1217,7 +1226,7 @@ Item {
                         font.weight: IrisStyle.weight(Font.Bold)
                     }
                     FaceText {
-                        visible: root.kind === "battery"
+                        visible: root.batteryTimed
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.batteryLeft
                         color: root.inkMuted

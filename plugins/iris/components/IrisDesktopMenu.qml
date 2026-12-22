@@ -28,6 +28,9 @@ Loader {
     // "" opens at the point, up/down/left/right beside the anchor, "over" lays entry `overIndex` on the anchor (a pop-up
     // button: what is chosen opens under the pointer, its text where the button's text was, `overTextX` into the anchor).
     property string opensToward: ""
+    // The opener stays clickable through the menu (a menu bar's habit: it closes what it opened). Under labwc a layer
+    // that goes away under a still pointer hands no pointer back, so a click on the opener there was lost.
+    property bool openerClickable: false
     property int overIndex: -1
     property real overTextX: 0
     // Where the opening click landed, in the anchor's coordinates. A Niri window cannot know where it sits on screen, so
@@ -120,6 +123,19 @@ Loader {
         }
         WlrLayershell.keyboardFocus: PolkitService.active ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
         anchors { top: true; bottom: true; left: true; right: true }
+        mask: root.openerClickable && root.anchorItem ? openerHole : null
+        Region {
+            id: openerHole
+            width: popup.width
+            height: popup.height
+            Region {
+                intersection: Intersection.Subtract
+                x: Math.round(popup.target.x)
+                y: Math.round(popup.target.y)
+                width: Math.round(popup.target.width)
+                height: Math.round(popup.target.height)
+            }
+        }
         // Counted for as long as the popup exists, so a menu unloaded with its page never keeps a host off the keyboard.
         Component.onCompleted: IrisState.menusUp++
         Component.onDestruction: IrisState.menusUp = Math.max(0, IrisState.menusUp - 1)

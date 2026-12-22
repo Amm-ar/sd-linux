@@ -58,6 +58,7 @@ MouseArea {
         ]
     }
     onClicked: {
+        if (menu.active) { menu.close(); return }
         menu.model = root.rows()
         menu.requestOpen()
     }
@@ -84,5 +85,6 @@ MouseArea {
         id: menu
         anchorItem: root
         opensToward: root.vertical ? "right" : "down"
+        openerClickable: true
     }
 }

@@ -1109,7 +1109,15 @@ Item {
                 showDay: zones.clockStyle === "dateTime"
             }
             HoverHandler { id: timeHover; enabled: !zones.arranging; cursorShape: Qt.PointingHandCursor }
-            TapHandler { onTapped: zones.island.openPage("desktop", true, time) }
+            // Again closes it, as a menu bar's clock does.
+            TapHandler {
+                onTapped: {
+                    if (zones.island.expanded && zones.island.page === "desktop") {
+                        zones.island.pinned = false
+                        zones.island.expanded = false
+                    } else zones.island.openPage("desktop", true, time)
+                }
+            }
             Accessible.role: Accessible.Button
             Accessible.name: DateTime.timeDisplay
         }

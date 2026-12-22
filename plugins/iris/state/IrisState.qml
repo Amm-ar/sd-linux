@@ -25,7 +25,7 @@ Singleton {
         "iris.bar.clockStyle", "iris.dock.enable", "iris.dock.position", "iris.dock.autoHide", "iris.dock.magnification",
         "iris.dock.material", "iris.dock.notch", "iris.dock.iconSize", "iris.dock.reserveSpace",
         "performance.lowPower", "background.effects.enableBlur", "iris.appearance.glass.mode", "iris.appearance.glass.tint",
-        "background.widgets.clock.enable"]
+        "background.widgets.clock.enable", "iris.bar.batteryInline", "iris.dock.gap"]
     readonly property var macLook: ({
         "iris.bar.layout": "menubar", "iris.bar.strip": "band", "iris.bar.notch": false, "iris.bar.height": 32,
         "iris.bar.composition": "unified", "iris.bar.fullStart": ["system", "window"], "iris.bar.fullCenter": ["island"],
@@ -36,7 +36,8 @@ Singleton {
         // Glass over the wallpaper, as a Mac's bar, Dock and menus; low power would switch every effect off.
         "performance.lowPower": false, "background.effects.enableBlur": false, "iris.appearance.glass.mode": "wallpaper",
         "iris.appearance.glass.tint": 34,
-        "background.widgets.clock.enable": false // the time is in the menu bar
+        "background.widgets.clock.enable": false, // the time is in the menu bar
+        "iris.bar.batteryInline": true, "iris.dock.gap": 4
     })
     property bool _lookSet: false
     readonly property bool _lookCanSet: root.worn && Config.ready && CompositorService.compositor.length > 0

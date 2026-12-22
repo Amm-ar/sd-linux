@@ -1753,6 +1753,7 @@
             ]
         },
         "dock": {
+            "gap": 10,
             "enable": true,
             "autoHide": true,
             "reserveSpace": true,
@@ -2099,6 +2100,7 @@
             "windowButtons": true,
             "windowButtonsOn": "window",
             "windowShows": "full",
+            "batteryInline": false,
             "batteryTime": true,
             "clockAccent": "highlight",
             "padding": 100,
