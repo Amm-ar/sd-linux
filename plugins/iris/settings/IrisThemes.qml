@@ -367,6 +367,18 @@ Singleton {
     readonly property var curated: [
         { id: "iris", name: "iRiS", author: "iNiR", tags: ["wallpaper", "direct"],
             values: ({}) },
+        // The labwc session's Mac look: Apple's colours (the macOS Design), solid surfaces, a thin menu bar, a light Dock.
+        { id: "macos", name: "macOS", author: "sd-linux", tags: ["mac", "solid", "menu bar", "light", "dark"],
+            values: root.values({ "iris.appearance.design": "macos", "glass.mode": "off", "theme.surface": "graphite",
+                "iris.appearance.accent": "blue", "iris.appearance.highlight": "blue", "iris.appearance.aura": "off",
+                "iris.appearance.morph": "snap", "theme.openTime": 80, "theme.shape": 100, "theme.melt": 15, "theme.lines": 35,
+                "theme.shadow": 80, "theme.glow": 0, "theme.lightReach": 100, "theme.curve": "gentle", "theme.rim": true,
+                "iris.appearance.fontFamily": "Inter", "iris.appearance.titleFontFamily": "Inter", "iris.appearance.numbersFontFamily": "Inter",
+                "iris.bar.layout": "menubar", "iris.bar.strip": "band", "iris.bar.height": 32, "iris.bar.notch": true,
+                "iris.bar.clockStyle": "dateTime", "iris.bar.clockAccent": "plain", "iris.bar.composition": "unified",
+                "iris.surround.enable": false, "iris.dock.material": "inherit", "iris.dock.notch": false, "iris.dock.magnification": false,
+                "iris.dock.iconSize": 38, "iris.dock.gap": 3, "iris.widgets.material": "solid", "iris.lock.material": "tint",
+                "iris.controlCenter.controls": "round", "iris.controlCenter.accent": "accent", "iris.controlCenter.sliders": "neutral" }) },
         { id: "liquid-glass", name: "Liquid Glass", author: "iNiR", tags: ["glass", "round", "springy"],
             values: root.values({ "iris.lock.material": "glass", "iris.lock.type.clockWeight": 300, "iris.lock.type.clockTracking": -2, "iris.lock.type.accent": "plain", "iris.controlCenter.accent": "accent", "iris.controlCenter.sliders": "neutral", "glass.mode": "liquid", "glass.tint": 42, "glass.blur": 100, "theme.rim": false, "iris.appearance.preset": "round",
                 "theme.shape": 115, "theme.melt": 55, "theme.lines": 0, "theme.shadow": 110, "theme.glow": 20, "iris.appearance.aura": "vivid",
