@@ -12,6 +12,7 @@ import qs.osd
 import qs.notifications
 import qs.polkit
 import qs.lock
+import qs.spotlight
 
 // sd-shell: a Mac-style desktop on labwc, written for sd-linux.
 ShellRoot {
@@ -24,6 +25,7 @@ ShellRoot {
     Variants { model: Quickshell.screens; WallpaperPicker {} }
     Variants { model: Quickshell.screens; ControlCenter {} }
     Variants { model: Quickshell.screens; NotificationCenter {} }
+    Variants { model: Quickshell.screens; Spotlight {} }
     Auth {}
     Lock {}
     // Idle and sleep, as a Mac: the screen locks after 5 minutes idle and before sleep (logind's lock asks the same).

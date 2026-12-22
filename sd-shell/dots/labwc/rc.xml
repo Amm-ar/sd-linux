@@ -50,7 +50,7 @@
     <repeatDelay>400</repeatDelay>
 
     <!-- macOS keys, with Super as Command -->
-    <keybind key="W-space"><action name="Execute" command="sd-shell-ipc launchpad toggle" /></keybind>
+    <keybind key="W-space"><action name="Execute" command="sd-shell-ipc spotlight toggle" /></keybind>
     <keybind key="W-a"><action name="Execute" command="sd-shell-ipc launchpad toggle" /></keybind>
     <keybind key="W-q"><action name="Close" /></keybind>
     <keybind key="W-w"><action name="Close" /></keybind>

@@ -10,6 +10,11 @@ Singleton {
     // Apps follow light and dark: GTK, Firefox, Qt, labwc's title bars and kitty (bin/sd-appearance).
     readonly property bool dark: Theme.dark
     onDarkChanged: Quickshell.execDetached([Quickshell.shellDir + "/bin/sd-appearance", root.dark ? "dark" : "light"])
+    property bool spotlightOpen: false
+    property bool settingsOpen: false
+    property string settingsPane: "general"
+    function openSettings(pane: string): void { root.settingsPane = pane || root.settingsPane; root.settingsOpen = true; root.settingsRaise++ }
+    property int settingsRaise: 0
     property bool controlCenterOpen: false
     property bool notificationCenterOpen: false
     // One panel from the menu bar at a time.
@@ -26,6 +31,16 @@ Singleton {
     property int osdPing: 0
     function showOsd(kind: string): void { root.osd = kind; root.osdPing++ }
 
+    IpcHandler {
+        target: "spotlight"
+        function toggle(): void { root.spotlightOpen = !root.spotlightOpen }
+    }
+    IpcHandler {
+        target: "settings"
+        function open(): void { root.openSettings("") }
+        function about(): void { root.openSettings("general") }
+        function pane(id: string): void { root.openSettings(id) }
+    }
     IpcHandler {
         target: "launchpad"
         function toggle(): void { root.launchpadOpen = !root.launchpadOpen }
