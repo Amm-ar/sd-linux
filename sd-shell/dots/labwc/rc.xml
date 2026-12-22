@@ -1,0 +1,114 @@
+<?xml version="1.0"?>
+<!-- sd-linux: labwc as a macOS-style desktop. Windows float and keep real title bars with the
+     close, minimize and zoom buttons on the left. After an edit, run: labwc -r. This copy is for sd-shell (sd-use swaps rc.xml.sd and rc.xml.inir). -->
+<labwc_config>
+  <core>
+    <decoration>server</decoration>
+    <gap>0</gap> <!-- a zoomed window meets the bar and the Dock, as on a Mac -->
+  </core>
+
+  <placement><policy>cascade</policy><cascadeOffset x="28" y="28" /></placement>
+
+  <theme>
+    <name>sd-mac</name>
+    <icon>MacTahoe-dark</icon>
+    <titlebar>
+      <layout>close,iconify,max:</layout>
+      <showTitle>yes</showTitle>
+    </titlebar>
+    <cornerRadius>10</cornerRadius>
+    <keepBorder>yes</keepBorder>
+    <dropShadows>yes</dropShadows>
+    <font place="ActiveWindow"><name>Inter</name><size>10</size><weight>bold</weight></font>
+    <font place="InactiveWindow"><name>Inter</name><size>10</size><weight>bold</weight></font>
+    <font place="MenuHeader"><name>Inter</name><size>10</size></font>
+    <font place="MenuItem"><name>Inter</name><size>10</size></font>
+    <font place="OnScreenDisplay"><name>Inter</name><size>10</size></font>
+  </theme>
+
+  <windowSwitcher show="yes" preview="yes" outlines="yes" allWorkspaces="no">
+    <fields>
+      <field content="trimmed_identifier" width="30%" />
+      <field content="title" width="70%" />
+    </fields>
+  </windowSwitcher>
+
+  <focus>
+    <followMouse>no</followMouse>
+    <raiseOnFocus>no</raiseOnFocus>
+  </focus>
+
+  <snapping>
+    <range>10</range>
+    <topMaximize>yes</topMaximize>
+  </snapping>
+
+  <!-- The shell's bar and dock reserve their own room. -->
+  <keyboard>
+    <numlock>off</numlock>
+    <repeatRate>30</repeatRate>
+    <repeatDelay>400</repeatDelay>
+
+    <!-- macOS keys, with Super as Command -->
+    <keybind key="W-space"><action name="Execute" command="sd-shell-ipc launchpad toggle" /></keybind>
+    <keybind key="W-a"><action name="Execute" command="sd-shell-ipc launchpad toggle" /></keybind>
+    <keybind key="W-q"><action name="Close" /></keybind>
+    <keybind key="W-w"><action name="Close" /></keybind>
+    <keybind key="W-m"><action name="Iconify" /></keybind>
+    <keybind key="W-h"><action name="Iconify" /></keybind>
+    <keybind key="W-C-f"><action name="ToggleFullscreen" /></keybind>
+    <keybind key="W-f"><action name="ToggleMaximize" /></keybind>
+    <keybind key="W-Tab"><action name="NextWindow" /></keybind>
+    <keybind key="W-S-Tab"><action name="PreviousWindow" /></keybind>
+    <keybind key="A-Tab"><action name="NextWindow" /></keybind>
+    <keybind key="A-S-Tab"><action name="PreviousWindow" /></keybind>
+    <keybind key="W-grave"><action name="NextWindow" /></keybind>
+    <keybind key="W-Left"><action name="SnapToEdge" direction="left" /></keybind>
+    <keybind key="W-Right"><action name="SnapToEdge" direction="right" /></keybind>
+    <keybind key="W-Up"><action name="ToggleMaximize" /></keybind>
+    <keybind key="W-Down"><action name="UnMaximize" /></keybind>
+    <keybind key="W-C-q"><action name="Execute" command="sd-shell-ipc lock now" /></keybind>
+    <keybind key="W-A-l"><action name="Execute" command="sd-shell-ipc lock now" /></keybind>
+    <keybind key="W-S-3"><action name="Execute" command="sd-screenshot screen" /></keybind>
+    <keybind key="W-S-4"><action name="Execute" command="sd-screenshot region" /></keybind>
+    <keybind key="W-S-5"><action name="Execute" command="sd-screenshot record" /></keybind>
+    <keybind key="W-S-s"><action name="Execute" command="sd-screenshot region" /></keybind>
+    <keybind key="Print"><action name="Execute" command="sd-screenshot region" /></keybind>
+    <keybind key="W-S-x"><action name="Execute" command="sd-screenshot ocr" /></keybind>
+
+    <!-- kept from the niri session -->
+    <keybind key="W-t"><action name="Execute" command="kitty" /></keybind>
+    <keybind key="W-Return"><action name="Execute" command="kitty" /></keybind>
+    <keybind key="W-e"><action name="Execute" command="nautilus" /></keybind>
+    <keybind key="W-b"><action name="Execute" command="firefox-esr" /></keybind>
+    <keybind key="W-A-m"><action name="Iconify" /></keybind>
+
+    <keybind key="XF86AudioRaiseVolume" allowWhenLocked="yes"><action name="Execute" command="sd-shell-ipc osd volumeUp" /></keybind>
+    <keybind key="XF86AudioLowerVolume" allowWhenLocked="yes"><action name="Execute" command="sd-shell-ipc osd volumeDown" /></keybind>
+    <keybind key="XF86AudioMute" allowWhenLocked="yes"><action name="Execute" command="sd-shell-ipc osd mute" /></keybind>
+    <keybind key="XF86AudioMicMute" allowWhenLocked="yes"><action name="Execute" command="sd-shell-ipc osd micMute" /></keybind>
+    <keybind key="XF86MonBrightnessUp" allowWhenLocked="yes"><action name="Execute" command="sd-shell-ipc osd brightnessUp" /></keybind>
+    <keybind key="XF86MonBrightnessDown" allowWhenLocked="yes"><action name="Execute" command="sd-shell-ipc osd brightnessDown" /></keybind>
+    <keybind key="XF86AudioPlay"><action name="Execute" command="sd-shell-ipc media playPause" /></keybind>
+    <keybind key="XF86AudioPause"><action name="Execute" command="sd-shell-ipc media playPause" /></keybind>
+    <keybind key="XF86AudioNext"><action name="Execute" command="sd-shell-ipc media next" /></keybind>
+    <keybind key="XF86AudioPrev"><action name="Execute" command="sd-shell-ipc media previous" /></keybind>
+  </keyboard>
+
+  <mouse>
+    <default />
+    <!-- double-click a title bar to zoom, as on macOS -->
+    <context name="Title">
+      <mousebind button="Left" action="DoubleClick"><action name="ToggleMaximize" /></mousebind>
+    </context>
+  </mouse>
+
+  <libinput>
+    <device category="touchpad">
+      <tap>yes</tap>
+      <tapButtonMap>lrm</tapButtonMap>
+      <naturalScroll>no</naturalScroll>
+      <disableWhileTyping>yes</disableWhileTyping>
+    </device>
+  </libinput>
+</labwc_config>

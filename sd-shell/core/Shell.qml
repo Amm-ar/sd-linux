@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.Mpris
 
 // What is open, and the commands keys and scripts send: sd-shell-ipc TARGET FUNCTION [ARG].
 Singleton {
@@ -40,6 +41,13 @@ Singleton {
         function brightnessUp(): void { Quickshell.execDetached(["brightnessctl", "-q", "set", "5%+"]); root.showOsd("brightness") }
         function brightnessDown(): void { Quickshell.execDetached(["brightnessctl", "-q", "-n", "1", "set", "5%-"]); root.showOsd("brightness") }
     }
+    IpcHandler {
+        target: "media"
+        function playPause(): void { root.player()?.togglePlaying() }
+        function next(): void { root.player()?.next() }
+        function previous(): void { root.player()?.previous() }
+    }
+    function player(): var { return Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null }
     IpcHandler {
         target: "wallpaper"
         function pick(): void { root.wallpaperPickerOpen = true }

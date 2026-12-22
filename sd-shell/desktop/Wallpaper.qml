@@ -32,7 +32,7 @@ PanelWindow {
         return kinds[suffix.toLowerCase()] ?? "text-x-generic"
     }
     function labelFor(name: string, suffix: string): string {
-        return suffix === "desktop" ? (Apps.entryFor(name.replace(/\.desktop$/, ""))?.name || name) : name
+        return suffix === "desktop" ? (Apps.entryFor(name.replace(/\.desktop$/, ""))?.name || name.replace(/\.desktop$/, "")) : name
     }
     function open(path: string, name: string, suffix: string): void {
         if (suffix === "desktop") { Apps.launch(name.replace(/\.desktop$/, "")); return }

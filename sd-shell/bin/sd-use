@@ -1,0 +1,17 @@
+#!/bin/sh
+# sd-use sd|inir — which shell the labwc session runs: sd-shell, or the old inir (a way back while sd-shell grows).
+set -eu
+target="$HOME/.config/systemd/user/labwc-session.target"; auto="$HOME/.config/labwc/autostart"
+case "${1:-}" in
+  sd)   on=sd-shell.service; off=inir.service ;;
+  inir) on=inir.service; off=sd-shell.service ;;
+  *) echo "usage: sd-use sd|inir" >&2; exit 2 ;;
+esac
+sed -i "s/^Wants=$off$/Wants=$on/" "$target"
+sed -i "s/systemctl --user start labwc-session.target $off/systemctl --user start labwc-session.target $on/" "$auto"
+# labwc's keys for that shell (rc.xml.sd, rc.xml.inir)
+[ -f "$HOME/.config/labwc/rc.xml.${1}" ] && cp "$HOME/.config/labwc/rc.xml.${1}" "$HOME/.config/labwc/rc.xml" && labwc -r 2>/dev/null || true
+systemctl --user daemon-reload
+systemctl --user stop "$off" 2>/dev/null || true
+systemctl --user start "$on"
+echo "labwc now runs $on"

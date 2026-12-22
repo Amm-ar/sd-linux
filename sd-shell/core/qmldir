@@ -4,3 +4,4 @@ singleton Theme 1.0 Theme.qml
 singleton Apps 1.0 Apps.qml
 Symbol 1.0 Symbol.qml
 singleton Shell 1.0 Shell.qml
+singleton Power 1.0 Power.qml

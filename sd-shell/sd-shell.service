@@ -1,0 +1,11 @@
+[Unit]
+Description=sd-shell, the Mac-style desktop shell
+PartOf=labwc-session.target
+After=labwc-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+ExecStart=/usr/bin/qs -p %h/.local/share/sd-shell
+Restart=on-failure
+RestartSec=2

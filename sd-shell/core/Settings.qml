@@ -27,6 +27,7 @@ Singleton {
             property int dockIconSize: 44
             property int dockGap: 3
             property bool clock24: true
+            property bool fanQuiet: false
         }
     }
 }

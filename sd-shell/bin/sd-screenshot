@@ -1,0 +1,29 @@
+#!/bin/sh
+# sd-screenshot screen|region|record|ocr — as a Mac takes them: to the Desktop, named by the time, copied too.
+#   screen  the whole screen (Shift+Super+3)      region  a part of it (Shift+Super+4)
+#   record  start, or stop, recording a part      ocr     the text in a part, copied
+set -u
+desk="$HOME/Desktop"; mkdir -p "$desk"
+when=$(date '+%Y-%m-%d at %H.%M.%S')
+say() { notify-send -a Screenshot -i "${2:-applets-screenshooter}" "$1" "${3:-}"; }
+case "${1:-}" in
+  screen)
+    f="$desk/Screenshot $when.png"
+    grim "$f" && wl-copy < "$f" && say "Screenshot" "$f" "Saved to the Desktop" ;;
+  region)
+    g=$(slurp -d) || exit 0
+    f="$desk/Screenshot $when.png"
+    grim -g "$g" "$f" && wl-copy < "$f" && say "Screenshot" "$f" "Saved to the Desktop" ;;
+  record)
+    pid="${XDG_RUNTIME_DIR:-/tmp}/sd-recording.pid"
+    if [ -s "$pid" ] && kill -INT "$(cat "$pid")" 2>/dev/null; then rm -f "$pid"; say "Screen Recording" "" "Saved to the Desktop"; exit 0; fi
+    g=$(slurp -d) || exit 0
+    f="$desk/Screen Recording $when.mp4"
+    wf-recorder -g "$g" -f "$f" >/dev/null 2>&1 & echo $! > "$pid"
+    say "Recording" "media-record" "Shift+Super+5 again stops it" ;;
+  ocr)
+    g=$(slurp -d) || exit 0
+    t=$(grim -g "$g" - | tesseract - - 2>/dev/null) || exit 1
+    printf '%s' "$t" | wl-copy && say "Text Copied" "edit-copy" "$(printf '%s' "$t" | head -c 120)" ;;
+  *) sed -n 2,4p "$0" >&2; exit 2 ;;
+esac

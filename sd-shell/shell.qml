@@ -2,6 +2,7 @@
 //@ pragma IconTheme WhiteSur
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs.core
 import qs.bar
 import qs.dock
@@ -25,4 +26,12 @@ ShellRoot {
     Variants { model: Quickshell.screens; NotificationCenter {} }
     Auth {}
     Lock {}
+    // Idle and sleep, as a Mac: the screen locks after 5 minutes idle and before sleep (logind's lock asks the same).
+    Process {
+        running: true
+        command: ["swayidle", "-w",
+            "timeout", "300", Quickshell.shellDir + "/bin/sd-shell-ipc lock now",
+            "before-sleep", Quickshell.shellDir + "/bin/sd-shell-ipc lock now",
+            "lock", Quickshell.shellDir + "/bin/sd-shell-ipc lock now"]
+    }
 }

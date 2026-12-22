@@ -72,6 +72,9 @@ PanelWindow {
         BarButton {
             id: battery
             visible: UPower.displayDevice?.isLaptopBattery ?? false
+            open: batteryMenu.visible
+            onClicked: batteryMenu.visible = !batteryMenu.visible
+            BatteryMenu { id: batteryMenu; opener: battery }
             readonly property real level: UPower.displayDevice?.percentage ?? 0
             readonly property bool charging: UPower.displayDevice?.state === UPowerDeviceState.Charging
             Text {
@@ -89,19 +92,21 @@ PanelWindow {
             }
         }
         BarButton {
-            id: wifi
-            property int signal: -1
-            Symbol { anchors.verticalCenter: parent.verticalCenter; size: 17; fill: 1
-                text: wifi.signal < 0 ? "wifi_off" : wifi.signal > 66 ? "wifi" : wifi.signal > 33 ? "wifi_2_bar" : "wifi_1_bar" }
+            id: net
+            // What the Mac shows: the hotspot being shared, Wi-Fi, mobile data, or Wi-Fi off.
+            property string glyph: "wifi_off"
+            Symbol { anchors.verticalCenter: parent.verticalCenter; size: 17; fill: 1; text: net.glyph }
             Process {
                 id: nm
-                command: ["nmcli", "-t", "-f", "ACTIVE,SIGNAL", "dev", "wifi"]
+                command: ["nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "dev"]
                 stdout: StdioCollector { onStreamFinished: {
-                    const line = text.split("\n").find(l => l.startsWith("yes:"))
-                    wifi.signal = line ? Number(line.split(":")[1]) : -1
+                    const rows = text.trim().split("\n").map(l => l.split(":"))
+                    const wifi = rows.find(r => r[0] === "wifi" && r[1] === "connected")
+                    const cell = rows.find(r => r[0] === "gsm" && r[1] === "connected")
+                    net.glyph = wifi && wifi[2] === "Hotspot" ? "wifi_tethering" : wifi ? "wifi" : cell ? "signal_cellular_alt" : "wifi_off"
                 } }
             }
-            Timer { interval: 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: nm.running = true }
+            Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: nm.running = true }
         }
         BarButton {
             open: Shell.controlCenterOpen
