@@ -4,4 +4,6 @@ Documentation=man:labwc(1)
 # Started by labwc's autostart once the session's environment is in the user manager; stopped by its shutdown file.
 BindsTo=graphical-session.target
 Wants=graphical-session-pre.target
+# The shell, named here: inir's own wiring prunes wants links it does not know, and labwc is not among them.
+Wants=inir.service
 After=graphical-session-pre.target

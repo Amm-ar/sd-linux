@@ -4,7 +4,7 @@ command -v wlr-randr >/dev/null && wlr-randr --output eDP-1 --scale 1.5 >/dev/nu
 # Hand the session's environment to systemd and D-Bus, then start the shell with labwc-session.target.
 dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_MENU_PREFIX \
     LABWC_PID XCURSOR_THEME XCURSOR_SIZE QT_QPA_PLATFORM QT_QPA_PLATFORMTHEME QT_STYLE_OVERRIDE ELECTRON_OZONE_PLATFORM_HINT MOZ_ENABLE_WAYLAND
-systemctl --user start labwc-session.target
+systemctl --user start labwc-session.target inir.service
 # Clipboard history for the shell (Super+V).
 wl-paste --no-newline --type text --watch ~/.config/quickshell/inir/scripts/lib/accel-run clipboard-store &
 wl-paste --type image --watch inir __clipboard-image-store &
