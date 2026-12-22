@@ -45,6 +45,7 @@ Item {
     // Only Spotlight opened as the Island takes its place; a floating one leaves the Island as it is.
     // A Place that opens as the Island (Spotlight, Orbit) is given the Island's face while it is up.
     property real spotlightYield: (String(Config.options?.iris?.palette?.opens ?? "floating") === "island" && !IrisState.spotlightFromDock
+            && !IrisState.spotlightFromBar // opened under the bar's apps, it leaves the bar as it is
             && (IrisFrame.placeBodies["spotlight"]?.screen ?? "") === (root.targetScreen?.name ?? "-"))
         || (String(Config.options?.iris?.orbit?.opens ?? "island") === "island"
             && (IrisFrame.placeBodies["orbit"]?.screen ?? "") === (root.targetScreen?.name ?? "-")) ? 1 : 0
