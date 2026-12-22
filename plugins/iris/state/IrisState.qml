@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import qs
 import qs.modules.common
 import qs.services
@@ -15,6 +16,24 @@ Singleton {
     readonly property bool worn: Plugins.active === "iris"
 
     property string sessionActionRequest: ""
+    // Launchpad (launchpad/IrisLaunchpad.qml): every app on pages, under labwc's Mac look.
+    property bool launchpadOpen: false
+    readonly property bool launchpadWanted: CompositorService.isLabwc
+
+    /// Launchpad: every app on pages, with search, as on a Mac (the labwc session's Dock opens it).
+    ///
+    /// ```xml
+    /// <keybind key="W-a"><action name="Execute" command="inir launchpad toggle" /></keybind>
+    /// ```
+    IpcHandler {
+        target: "launchpad"
+        /// Open or close it
+        function toggle(): void { root.launchpadOpen = !root.launchpadOpen }
+        /// Open it
+        function open(): void { root.launchpadOpen = true }
+        /// Close it
+        function close(): void { root.launchpadOpen = false }
+    }
     onWornChanged: if (!worn) sessionActionRequest = ""
 
     // ── A look per session ──

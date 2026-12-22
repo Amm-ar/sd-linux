@@ -669,6 +669,11 @@ Item {
                                     IrisState.editTarget = "dock"
                                     return
                                 }
+                                // Under labwc's Mac look the apps open as Launchpad.
+                                if (IrisState.launchpadWanted && (root.options?.launcherOpens ?? "apps") === "apps") {
+                                    IrisState.launchpadOpen = !IrisState.launchpadOpen
+                                    return
+                                }
                                 if (!GlobalStates.searchOpen && (root.options?.launcherOpens ?? "apps") === "apps")
                                     IrisState.spotlightQuery = Config.options?.search?.prefix?.app ?? ">"
                                 if (!GlobalStates.searchOpen) IrisState.spotlightFromDock = root.atBottom && !root.rail

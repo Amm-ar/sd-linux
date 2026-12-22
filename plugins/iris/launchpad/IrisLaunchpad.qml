@@ -1,0 +1,270 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtQuick.Effects
+import Quickshell
+import Quickshell.Wayland
+import qs
+import qs.services
+import qs.modules.common
+import qs.modules.common.widgets
+import qs.modules.iris.style
+import qs.modules.iris.state
+import qs.modules.iris.pieces
+
+// Every app on pages, as a Mac's Launchpad: the wallpaper blurred behind, a search field on top, a grid of 7 by 5 a
+// page, pages turned by the wheel, a swipe or the arrows, dots for where you are. A click opens an app; Esc, a click
+// on nothing, or the key again puts it away.
+PanelWindow {
+    id: root
+
+    screen: Quickshell.screens.find(s => s.name === (GlobalStates.focusedScreen?.name ?? "")) ?? Quickshell.screens[0]
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "quickshell:iris-launchpad"
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+    anchors { top: true; bottom: true; left: true; right: true }
+    visible: shown || fade.running
+
+    readonly property real d: IrisStyle.density
+    readonly property bool shown: IrisState.launchpadOpen
+    readonly property int columns: 7
+    readonly property int rows: 5
+    readonly property int perPage: root.columns * root.rows
+    readonly property var all: Array.from(AppSearch.list ?? []).filter(entry => !entry.noDisplay)
+    property string query: ""
+    readonly property var found: {
+        const text = root.query.trim()
+        if (text.length === 0) return root.all
+        return Array.from(AppSearch.fuzzyQuery(text) ?? []).map(result => result?.entry ?? result).filter(entry => !!entry)
+    }
+    readonly property int pages: Math.max(1, Math.ceil(root.found.length / root.perPage))
+
+    function close(): void { IrisState.launchpadOpen = false }
+    function launch(entry): void {
+        if (!entry) return
+        AppSearch.launchEntry(entry)
+        root.close()
+    }
+    function turn(by: int): void {
+        pager.currentIndex = Math.max(0, Math.min(root.pages - 1, pager.currentIndex + by))
+    }
+
+    onShownChanged: {
+        if (root.shown) {
+            root.query = ""
+            search.text = ""
+            pager.currentIndex = 0
+            Qt.callLater(() => search.forceActiveFocus())
+        }
+    }
+    onQueryChanged: pager.currentIndex = 0
+
+    Item {
+        id: stage
+        anchors.fill: parent
+        opacity: root.shown ? 1 : 0
+        Behavior on opacity { NumberAnimation { id: fade; duration: IrisStyle.duration(200); easing.type: Easing.OutCubic } }
+
+        // The wallpaper, blurred and dimmed: what a Mac's Launchpad lays over the desktop.
+        Image {
+            id: wallpaper
+            anchors.fill: parent
+            source: Config.options?.background?.wallpaperPath ? "file://" + Config.options.background.wallpaperPath : ""
+            fillMode: Image.PreserveAspectCrop
+            sourceSize: Qt.size(Math.round(root.width / 4), Math.round(root.height / 4))
+            asynchronous: true
+            visible: false
+        }
+        MultiEffect {
+            anchors.fill: parent
+            source: wallpaper
+            blurEnabled: true
+            blur: 1
+            blurMax: 48
+            saturation: 0.15
+            brightness: IrisStyle.light ? 0.05 : -0.1
+        }
+        Rectangle { anchors.fill: parent; color: IrisStyle.light ? "#33ffffff" : "#59000000" }
+        MouseArea { anchors.fill: parent; onClicked: root.close() }
+
+        // The search field, as a Mac's, small and centred over the grid
+        Rectangle {
+            id: field
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: Math.round(48 * root.d)
+            width: Math.round(240 * root.d)
+            height: Math.round(30 * root.d)
+            radius: Math.round(8 * root.d)
+            color: IrisStyle.light ? "#59ffffff" : "#40ffffff"
+            border.width: 1
+            border.color: IrisStyle.light ? "#33000000" : "#33ffffff"
+            Row {
+                anchors.centerIn: search.text.length > 0 || search.activeFocus ? undefined : parent
+                anchors.left: search.text.length > 0 || search.activeFocus ? parent.left : undefined
+                anchors.leftMargin: Math.round(9 * root.d)
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Math.round(5 * root.d)
+                MaterialSymbol {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "search"
+                    iconSize: Math.round(16 * root.d)
+                    color: IrisStyle.light ? "#99000000" : "#b3ffffff"
+                }
+                Text {
+                    visible: search.text.length === 0
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Translation.tr("Search")
+                    color: IrisStyle.light ? "#99000000" : "#b3ffffff"
+                    font.family: IrisStyle.fontMain
+                    font.pixelSize: IrisStyle.typeBody
+                }
+            }
+            TextInput {
+                id: search
+                anchors.fill: parent
+                anchors.leftMargin: Math.round(30 * root.d)
+                anchors.rightMargin: Math.round(10 * root.d)
+                verticalAlignment: TextInput.AlignVCenter
+                color: IrisStyle.light ? "#e6000000" : "#ffffff"
+                font.family: IrisStyle.fontMain
+                font.pixelSize: IrisStyle.typeBody
+                selectByMouse: true
+                onTextChanged: root.query = text
+                Keys.onEscapePressed: event => { if (text.length > 0) text = ""; else root.close() }
+                Keys.onReturnPressed: root.launch(root.found[pager.currentIndex * root.perPage])
+                Keys.onEnterPressed: root.launch(root.found[pager.currentIndex * root.perPage])
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_PageDown || (event.key === Qt.Key_Right && text.length === 0)) { root.turn(1); event.accepted = true }
+                    else if (event.key === Qt.Key_PageUp || (event.key === Qt.Key_Left && text.length === 0)) { root.turn(-1); event.accepted = true }
+                }
+            }
+        }
+
+        // The pages of icons
+        ListView {
+            id: pager
+            anchors.top: field.bottom
+            anchors.topMargin: Math.round(36 * root.d)
+            anchors.bottom: dots.top
+            anchors.bottomMargin: Math.round(20 * root.d)
+            anchors.left: parent.left
+            anchors.right: parent.right
+            orientation: ListView.Horizontal
+            snapMode: ListView.SnapOneItem
+            highlightRangeMode: ListView.StrictlyEnforceRange
+            highlightMoveDuration: IrisStyle.duration(320)
+            boundsBehavior: Flickable.StopAtBounds
+            clip: false
+            model: root.pages
+            delegate: Item {
+                id: page
+                required property int index
+                width: pager.width
+                height: pager.height
+                readonly property var apps: root.found.slice(page.index * root.perPage, (page.index + 1) * root.perPage)
+                readonly property real side: Math.min(width * 0.8, height * 1.75)
+                Grid {
+                    id: grid
+                    anchors.centerIn: parent
+                    columns: root.columns
+                    readonly property real cellW: Math.floor(page.side / root.columns)
+                    readonly property real cellH: Math.floor(page.height / root.rows)
+                    Repeater {
+                        model: page.apps
+                        delegate: MouseArea {
+                            id: cell
+                            required property var modelData
+                            width: grid.cellW
+                            height: grid.cellH
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.launch(cell.modelData)
+                            Accessible.role: Accessible.Button
+                            Accessible.name: String(cell.modelData?.name ?? "")
+                            readonly property real iconSize: Math.round(Math.min(grid.cellW * 0.55, grid.cellH * 0.6, 88 * root.d))
+                            SmartAppIcon {
+                                id: appIcon
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                y: Math.round((cell.height - cell.iconSize - label.height - 8 * root.d) / 2)
+                                icon: String(cell.modelData?.icon ?? "")
+                                fallback: "application-x-executable"
+                                iconSize: cell.iconSize
+                                scale: cell.pressed ? 0.9 : 1
+                                opacity: cell.pressed ? 0.7 : 1
+                                Behavior on scale { NumberAnimation { duration: IrisStyle.duration(90) } }
+                            }
+                            Text {
+                                id: label
+                                anchors.top: appIcon.bottom
+                                anchors.topMargin: Math.round(8 * root.d)
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                width: grid.cellW - Math.round(12 * root.d)
+                                horizontalAlignment: Text.AlignHCenter
+                                elide: Text.ElideRight
+                                text: String(cell.modelData?.name ?? "")
+                                color: "#ffffff"
+                                style: Text.Raised
+                                styleColor: "#40000000"
+                                font.family: IrisStyle.fontMain
+                                font.pixelSize: IrisStyle.typeMeta
+                            }
+                        }
+                    }
+                }
+            }
+            // Pages turn by the wheel or a two-finger swipe, one at a time.
+            WheelHandler {
+                property real gathered: 0
+                property real lastTurn: 0
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+                onWheel: event => {
+                    const delta = Math.abs(event.angleDelta.x) > Math.abs(event.angleDelta.y) ? -event.angleDelta.x : -event.angleDelta.y
+                    gathered += delta
+                    const now = Date.now()
+                    if (Math.abs(gathered) >= 120 && now - lastTurn > 350) {
+                        root.turn(gathered > 0 ? 1 : -1)
+                        lastTurn = now
+                        gathered = 0
+                    }
+                }
+            }
+        }
+
+        Text {
+            anchors.centerIn: pager
+            visible: root.found.length === 0
+            text: Translation.tr("No Results")
+            color: "#ccffffff"
+            font.family: IrisStyle.fontMain
+            font.pixelSize: IrisStyle.typeTitle
+        }
+
+        // Where you are among the pages
+        Row {
+            id: dots
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Math.round(110 * root.d)
+            spacing: Math.round(10 * root.d)
+            visible: root.pages > 1
+            Repeater {
+                model: root.pages
+                delegate: MouseArea {
+                    required property int index
+                    width: Math.round(8 * root.d)
+                    height: width
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: pager.currentIndex = index
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: width / 2
+                        color: "#ffffff"
+                        opacity: pager.currentIndex === parent.index ? 0.95 : 0.35
+                    }
+                }
+            }
+        }
+    }
+}

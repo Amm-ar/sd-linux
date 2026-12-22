@@ -142,6 +142,14 @@ Item {
     }
 
     OnDemandPanelLoader {
+        identifier: "irisLaunchpad"
+        requireEnabledPanel: false
+        open: IrisState.launchpadOpen
+        keep: true
+        source: "./launchpad/IrisLaunchpad.qml"
+    }
+
+    OnDemandPanelLoader {
         identifier: "irisSidebarLeft"
         requireEnabledPanel: false
         open: GlobalStates.sidebarLeftOpen

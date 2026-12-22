@@ -2310,6 +2310,33 @@
    ]
   },
   {
+   "name": "launchpad",
+   "family": "iris",
+   "description": "Launchpad: every app on pages, with search, as on a Mac (the labwc session's Dock opens it).",
+   "notes": "```xml\n<keybind key=\"W-a\"><action name=\"Execute\" command=\"inir launchpad toggle\" /></keybind>\n```",
+   "example": "<keybind key=\"W-a\"><action name=\"Execute\" command=\"inir launchpad toggle\" /></keybind>",
+   "functions": [
+    {
+     "name": "toggle",
+     "args": [],
+     "description": "Open or close it",
+     "values": []
+    },
+    {
+     "name": "open",
+     "args": [],
+     "description": "Open it",
+     "values": []
+    },
+    {
+     "name": "close",
+     "args": [],
+     "description": "Close it",
+     "values": []
+    }
+   ]
+  },
+  {
    "name": "livePins",
    "family": "shared",
    "description": "Live snips: a part of a window kept on screen, streamed, even when the window is on another workspace (qs-rs on niri and Umbriel).",

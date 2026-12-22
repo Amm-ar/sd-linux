@@ -164,6 +164,11 @@ Flickable {
             Accessible.role: Accessible.Button
             Accessible.name: Translation.tr("Applications")
             onClicked: {
+                // Under labwc's Mac look the apps open as Launchpad.
+                if (IrisState.launchpadWanted && (Config.options?.iris?.dock?.launcherOpens ?? "apps") === "apps") {
+                    IrisState.launchpadOpen = !IrisState.launchpadOpen
+                    return
+                }
                 if (!GlobalStates.searchOpen && (Config.options?.iris?.dock?.launcherOpens ?? "apps") === "apps")
                     IrisState.spotlightQuery = Config.options?.search?.prefix?.app ?? ">"
                 if (!GlobalStates.searchOpen) {
