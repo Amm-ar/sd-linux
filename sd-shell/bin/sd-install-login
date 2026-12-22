@@ -10,18 +10,17 @@ home=$(getent passwd "$user" | cut -d: -f6)
 install -d /usr/share/sddm/themes/sd-mac
 install -m 644 "$here"/sddm/sd-mac/Main.qml "$here"/sddm/sd-mac/metadata.desktop "$here"/sddm/sd-mac/theme.conf /usr/share/sddm/themes/sd-mac/
 [ -f "$here/sddm/sd-mac/background.jpg" ] && install -m 644 "$here/sddm/sd-mac/background.jpg" /usr/share/sddm/themes/sd-mac/background.jpg
-# the user's picture (their home is private): AccountsService's copy
-if [ -f "$home/.face" ]; then
-    install -d -m 775 /var/lib/AccountsService/icons /var/lib/AccountsService/users
-    install -m 644 "$home/.face" "/var/lib/AccountsService/icons/$user"
-    f="/var/lib/AccountsService/users/$user"
-    [ -f "$f" ] || printf '[User]\nSystemAccount=false\n' > "$f"
-    grep -q '^Icon=' "$f" && sed -i "s|^Icon=.*|Icon=/var/lib/AccountsService/icons/$user|" "$f" || printf 'Icon=/var/lib/AccountsService/icons/%s\n' "$user" >> "$f"
+# the user's picture (their home is private) where SDDM looks: AccountsService's icons. Read as the user, never as
+# root, and never through a link: a ~/.face pointing at a root-only file must not become readable.
+if [ -f "$home/.face" ] && [ ! -L "$home/.face" ]; then
+    install -d -m 755 /var/lib/AccountsService/icons
+    tmp=$(mktemp); runuser -u "$user" -- cat "$home/.face" > "$tmp" && install -m 644 "$tmp" "/var/lib/AccountsService/icons/$user"; rm -f "$tmp"
 fi
 # fonts for the login screen
 install -d /usr/local/share/fonts/sd-linux
 for f in "$here"/fonts/ibm-plex-sans-arabic/*.ttf "$here"/fonts/inter/*.ttf; do [ -f "$f" ] && install -m 644 "$f" /usr/local/share/fonts/sd-linux/; done
 fc-cache -f /usr/local/share/fonts/sd-linux >/dev/null 2>&1 || true
 # the theme in use (after inir's own 99-inir-theme.conf, so it wins; that file stays as the way back)
+install -d /etc/sddm.conf.d
 printf '[Theme]\nCurrent=sd-mac\n' > /etc/sddm.conf.d/99-sd-mac.conf
 echo "login screen: sd-mac"

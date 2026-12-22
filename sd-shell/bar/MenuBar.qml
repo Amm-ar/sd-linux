@@ -26,8 +26,8 @@ PanelWindow {
         height: parent.height
         BarButton {
             id: systemButton
-            open: systemMenu.visible
-            onClicked: systemMenu.visible = !systemMenu.visible
+            open: Shell.menu === "system"
+            onClicked: Shell.toggleMenu("system")
             Item {
                 width: 15; height: 15
                 anchors.verticalCenter: parent.verticalCenter
@@ -51,6 +51,7 @@ PanelWindow {
 
     Menu {
         id: systemMenu
+        key: "system"
         opener: systemButton
         rows: [
             { text: "About This Computer", action: () => bar.run([Quickshell.shellDir + "/bin/sd-shell-ipc", "settings", "about"]) },
@@ -90,8 +91,8 @@ PanelWindow {
         BarButton {
             id: battery
             visible: UPower.displayDevice?.isLaptopBattery ?? false
-            open: batteryMenu.visible
-            onClicked: batteryMenu.visible = !batteryMenu.visible
+            open: Shell.menu === "battery"
+            onClicked: Shell.toggleMenu("battery")
             BatteryMenu { id: batteryMenu; opener: battery }
             readonly property real level: UPower.displayDevice?.percentage ?? 0
             readonly property bool charging: UPower.displayDevice?.state === UPowerDeviceState.Charging
@@ -112,8 +113,8 @@ PanelWindow {
         }
         BarButton {
             id: net
-            open: netMenu.shown
-            onClicked: netMenu.shown = !netMenu.shown
+            open: Shell.menu === "network"
+            onClicked: Shell.toggleMenu("network")
             NetworkMenu { id: netMenu; opener: net }
             // What the Mac shows: the hotspot being shared, Wi-Fi, mobile data, or Wi-Fi off.
             property string glyph: "wifi_off"

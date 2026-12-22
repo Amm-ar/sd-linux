@@ -5,3 +5,4 @@ Menu 1.0 Menu.qml
 ControlCenter 1.0 ControlCenter.qml
 BatteryMenu 1.0 BatteryMenu.qml
 NetworkMenu 1.0 NetworkMenu.qml
+MenuCatcher 1.0 MenuCatcher.qml

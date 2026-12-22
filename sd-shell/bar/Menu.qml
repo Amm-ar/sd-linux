@@ -12,11 +12,15 @@ PopupWindow {
     // Above its opener, centred on it (the Dock's menus).
     property bool above: false
     signal chosen()
+    // Shown while Shell.menu is its key (and it is ready: a menu waiting for its rows); no pointer grab, so a click on
+    // another menu bar item reaches it at once (bar/MenuCatcher.qml closes it on a click elsewhere).
+    property string key: ""
+    property bool ready: true
+    visible: root.key.length > 0 && Shell.menu === root.key && root.ready
     anchor.item: opener
     anchor.rect.x: above ? (opener?.width ?? 0) / 2 : at.x >= 0 ? at.x : 0
     anchor.rect.y: above ? -8 : at.y >= 0 ? at.y : (opener ? opener.height + 2 : 0)
     anchor.gravity: above ? Edges.Top : (Edges.Bottom | Edges.Right)
-    grabFocus: true
     color: "transparent"
     implicitWidth: 240
     implicitHeight: column.implicitHeight + 10
@@ -60,7 +64,7 @@ PopupWindow {
                         enabled: !parent.modelData.disabled
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: { root.visible = false; root.chosen(); parent.modelData.action?.() }
+                        onClicked: { Shell.menu = ""; root.chosen(); parent.modelData.action?.() }
                         Rectangle { anchors.fill: parent; radius: 4; color: hit.containsMouse && hit.enabled ? Theme.accent : "transparent" }
                         Text {
                             visible: !!parent.parent.modelData.checked

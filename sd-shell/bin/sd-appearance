@@ -23,6 +23,14 @@ if command -v gsettings >/dev/null; then
     [[ -d $data/icons/WhiteSur-$mode ]] && gsettings set org.gnome.desktop.interface icon-theme "WhiteSur-$mode"
 fi
 
+# GTK's own user CSS outranks the theme: inir's (its wallpaper colours) kept every GTK window dark. Moved aside, kept.
+for css in "$config/gtk-3.0/gtk.css" "$config/gtk-4.0/gtk.css"; do
+    if [ -f "$css" ] && grep -q 'iNiR' "$css"; then
+        mkdir -p "$data/sd-shell/replaced"
+        mv "$css" "$data/sd-shell/replaced/$(basename "$(dirname "$css")")-gtk.css.$(date +%s)"
+    fi
+done
+
 # Qt and KDE apps: the colour scheme's groups copied into kdeglobals (they watch it)
 scheme=/usr/share/color-schemes/$([[ $mode == dark ]] && echo BreezeDark || echo BreezeLight).colors
 if [[ -f $scheme && -f $config/kdeglobals ]]; then

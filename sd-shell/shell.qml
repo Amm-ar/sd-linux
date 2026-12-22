@@ -22,6 +22,7 @@ ShellRoot {
     settings.watchFiles: false
     Variants { model: Quickshell.screens; Wallpaper {} }
     Variants { model: Quickshell.screens; MenuBar {} }
+    Variants { model: Quickshell.screens; MenuCatcher {} }
     Variants { model: Quickshell.screens; Dock {} }
     Variants { model: Quickshell.screens; Launchpad {} }
     Variants { model: Quickshell.screens; Osd {} }

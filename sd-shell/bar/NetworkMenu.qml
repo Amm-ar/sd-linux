@@ -9,7 +9,7 @@ import qs.core
 Scope {
     id: root
     property Item opener
-    property bool shown: false
+    readonly property bool shown: Shell.menu === "network"
     property bool wifiOn: true
     property bool hotspotOn: false
     property bool hotspotKnown: false
@@ -65,14 +65,14 @@ Scope {
                 .sort((a, b) => b.signal - a.signal)
         } }
     }
-    onShownChanged: { root.loaded = false; if (shown) refresh(); else menu.visible = false }
-    onLoadedChanged: if (root.loaded && root.shown) menu.visible = true
+    onShownChanged: { root.loaded = false; if (shown) refresh() }
 
     Menu {
         id: menu
         opener: root.opener
-        // Shown once the lists are in (a popup does not grow after it shows), set imperatively: a click on a row hides it.
-        onVisibleChanged: if (!visible) root.shown = false
+        // Shown once the lists are in: a popup does not grow after it shows.
+        key: "network"
+        ready: root.loaded
         rows: {
             const rows = [{ text: "Wi-Fi", checked: root.wifiOn,
                 action: () => root.run(["nmcli", "radio", "wifi", root.wifiOn ? "off" : "on"]) }]

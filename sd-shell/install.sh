@@ -3,6 +3,7 @@
 # light and dark, and the login screen. Asks for sudo once (packages, the login screen). Safe to run again: it updates.
 #   ./install.sh            everything
 #   ./install.sh --no-apt   skip the packages (already there)
+#   ./install.sh --no-login leave the login screen as it is
 set -euo pipefail
 here=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 config=${XDG_CONFIG_HOME:-$HOME/.config}; data=${XDG_DATA_HOME:-$HOME/.local/share}
@@ -10,7 +11,9 @@ say() { printf '\033[1m==> %s\033[0m\n' "$*"; }
 [ "$(id -u)" != 0 ] || { echo "run it as yourself, not root: it asks for sudo when it needs it" >&2; exit 1; }
 
 # 1. Packages: the compositor, the shell's runtime and the tools it calls
-if [ "${1:-}" != "--no-apt" ]; then
+case " $* " in *" --no-apt "*) apt=no ;; *) apt=yes ;; esac
+case " $* " in *" --no-login "*) login=no ;; *) login=yes ;; esac
+if [ "$apt" = yes ]; then
     say "Packages"
     want=(labwc quickshell wlr-randr swayidle grim slurp wl-clipboard cliphist tesseract-ocr wf-recorder brightnessctl
           network-manager modemmanager bluez power-profiles-daemon libnotify-bin xdg-utils desktop-base fish kitty ghostty
@@ -66,6 +69,14 @@ if [ ! -d "$data/icons/WhiteSur-light" ]; then
     rm -rf "$tmp"
 fi
 
+# GTK 3's look in light and dark (adw-gtk3, not a Debian package): from its releases, when missing
+if [ ! -d "$data/themes/adw-gtk3" ]; then
+    tmp=$(mktemp -d)
+    url=$(curl -fsSL https://api.github.com/repos/lassekongo83/adw-gtk3/releases/latest | python3 -c "import json,sys; print(next(a['browser_download_url'] for a in json.load(sys.stdin)['assets'] if a['name'].endswith('.tar.xz')))" 2>/dev/null || true)
+    [ -n "$url" ] && curl -fsSL -o "$tmp/a.tar.xz" "$url" && tar -xJf "$tmp/a.tar.xz" -C "$data/themes" || echo "  adw-gtk3: download failed; GTK 3 apps keep Adwaita"
+    rm -rf "$tmp"
+fi
+
 # 5. Terminals and apps: Ghostty and kitty as macOS Terminal, light and dark for GTK, Qt, VS Code and the title bars
 say "Terminal and apps"
 mkdir -p "$config/ghostty"
@@ -81,6 +92,9 @@ done
 say "Login screen"
 wall=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('wallpaper', ''))" "$config/sd-shell/settings.json" 2>/dev/null || true)
 [ -f "$wall" ] && cp "$wall" "$data/sd-shell/sddm/sd-mac/background.jpg"
-sudo "$data/sd-shell/bin/sd-install-login" "$USER"
+# Root runs a root-owned copy, never the file in the user's folders (what the user can change must not become root).
+if [ "$login" = yes ]; then
+    sudo sh -c 'set -e; d=$(mktemp -d); trap "rm -rf \"$d\"" EXIT; cp -r "$1/." "$d/"; chown -R root:root "$d"; chmod -R go-w "$d"; "$d/bin/sd-install-login" "$2"' sd "$data/sd-shell" "$USER"
+else echo "  skipped"; fi
 
 say "Done. Log out and choose labwc on the login screen."

@@ -28,8 +28,16 @@ Singleton {
     property int settingsRaise: 0
     property bool controlCenterOpen: false
     property bool notificationCenterOpen: false
+    // The menu open (its key: "system", "battery", "network", "dock:<app>", "desk", "file:<path>"), "" when none:
+    // one at a time, as a Mac's; it closes Control Center and Notification Center too.
+    property string menu: ""
+    function toggleMenu(key: string): void {
+        root.menu = root.menu === key ? "" : key
+        if (root.menu) { root.controlCenterOpen = false; root.notificationCenterOpen = false }
+    }
     // One panel from the menu bar at a time.
     function openOnly(which: string): void {
+        root.menu = ""
         root.controlCenterOpen = which === "control" ? !root.controlCenterOpen : false
         root.notificationCenterOpen = which === "notifications" ? !root.notificationCenterOpen : false
     }

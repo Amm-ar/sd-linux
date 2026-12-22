@@ -114,7 +114,7 @@ PanelWindow {
                         onClicked: mouse => {
                             dock.hovered = ""
                             if (slot.launchpad) { Shell.launchpadOpen = !Shell.launchpadOpen; return }
-                            if (mouse.button === Qt.RightButton) { appMenu.visible = true; return }
+                            if (mouse.button === Qt.RightButton) { Shell.toggleMenu("dock:" + slot.modelData); return }
                             if (!slot.running) bounce.restart()
                             Apps.activate(slot.modelData)
                         }
@@ -130,6 +130,7 @@ PanelWindow {
                     }
                     Menu {
                         id: appMenu
+                        key: "dock:" + slot.modelData
                         opener: slot
                         above: true
                         rows: {

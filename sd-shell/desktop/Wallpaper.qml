@@ -54,11 +54,12 @@ PanelWindow {
             desk.selected = ""
             if (mouse.button !== Qt.RightButton) return
             deskMenu.at = Qt.point(mouse.x, mouse.y)
-            deskMenu.visible = true
+            Shell.toggleMenu("desk")
         }
     }
     Menu {
         id: deskMenu
+        key: "desk"
         opener: desk.contentItem
         rows: [
             { text: "New Folder", action: () => desk.run(["sh", "-c", 'd="$1/untitled folder"; n=2; while [ -e "$d" ]; do d="$1/untitled folder $n"; n=$((n+1)); done; mkdir -p "$d"', "sh", desk.folder]) },
@@ -108,7 +109,7 @@ PanelWindow {
                 desk.selected = item.filePath
                 if (mouse.button !== Qt.RightButton) return
                 itemMenu.at = Qt.point(mouse.x, mouse.y)
-                itemMenu.visible = true
+                Shell.toggleMenu("file:" + item.filePath)
             }
             onDoubleClicked: desk.open(item.filePath, item.fileName, item.fileSuffix)
             Rectangle {
@@ -145,6 +146,7 @@ PanelWindow {
             }
             Menu {
                 id: itemMenu
+                key: "file:" + item.filePath
                 opener: item
                 rows: [
                     { text: "Open", action: () => desk.open(item.filePath, item.fileName, item.fileSuffix) },

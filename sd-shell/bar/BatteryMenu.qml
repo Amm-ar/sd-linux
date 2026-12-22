@@ -11,7 +11,7 @@ PopupWindow {
     anchor.item: opener
     anchor.rect.y: opener ? opener.height + 2 : 0
     anchor.rect.x: opener ? opener.width - implicitWidth : 0
-    grabFocus: true
+    visible: Shell.menu === "battery"
     color: "transparent"
     implicitWidth: 310
     implicitHeight: column.implicitHeight + 16

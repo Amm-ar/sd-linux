@@ -16,7 +16,9 @@ case "${1:-}" in
     grim -g "$g" "$f" && wl-copy < "$f" && say "Screenshot" "$f" "Saved to the Desktop" ;;
   record)
     pid="${XDG_RUNTIME_DIR:-/tmp}/sd-recording.pid"
-    if [ -s "$pid" ] && kill -INT "$(cat "$pid")" 2>/dev/null; then rm -f "$pid"; say "Screen Recording" "" "Saved to the Desktop"; exit 0; fi
+    # stopped only if that pid is still the recorder: a stale file could name another process by now
+    if [ -s "$pid" ] && [ "$(cat "/proc/$(cat "$pid")/comm" 2>/dev/null)" = wf-recorder ] && kill -INT "$(cat "$pid")" 2>/dev/null; then
+        rm -f "$pid"; say "Screen Recording" "" "Saved to the Desktop"; exit 0; fi
     g=$(slurp -d) || exit 0
     f="$desk/Screen Recording $when.mp4"
     wf-recorder -g "$g" -f "$f" >/dev/null 2>&1 & echo $! > "$pid"
