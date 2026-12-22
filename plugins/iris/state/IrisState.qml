@@ -25,7 +25,8 @@ Singleton {
         "iris.bar.clockStyle", "iris.dock.enable", "iris.dock.position", "iris.dock.autoHide", "iris.dock.magnification",
         "iris.dock.material", "iris.dock.notch", "iris.dock.iconSize", "iris.dock.reserveSpace",
         "performance.lowPower", "background.effects.enableBlur", "iris.appearance.glass.mode", "iris.appearance.glass.tint",
-        "background.widgets.clock.enable", "iris.bar.batteryInline", "iris.dock.gap"]
+        "background.widgets.clock.enable", "iris.bar.batteryInline", "iris.dock.gap",
+        "iris.notifications.position", "iris.appearance.places.notifications"]
     readonly property var macLook: ({
         "iris.bar.layout": "menubar", "iris.bar.strip": "band", "iris.bar.notch": false, "iris.bar.height": 32,
         "iris.bar.composition": "unified", "iris.bar.fullStart": ["system", "window"], "iris.bar.fullCenter": ["island"],
@@ -37,7 +38,8 @@ Singleton {
         "performance.lowPower": false, "background.effects.enableBlur": false, "iris.appearance.glass.mode": "wallpaper",
         "iris.appearance.glass.tint": 34,
         "background.widgets.clock.enable": false, // the time is in the menu bar
-        "iris.bar.batteryInline": true, "iris.dock.gap": 4
+        "iris.bar.batteryInline": true, "iris.dock.gap": 4,
+        "iris.notifications.position": "topRight", "iris.appearance.places.notifications": "apple"
     })
     property bool _lookSet: false
     readonly property bool _lookCanSet: root.worn && Config.ready && CompositorService.compositor.length > 0
