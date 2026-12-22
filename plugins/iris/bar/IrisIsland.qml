@@ -1388,6 +1388,13 @@ Item {
 
     onPageChanged: if (root.controlsInIsland && root.page !== "controls" && root.focusedOutput
         && GlobalStates.controlPanelOpen && IrisState.morphOwner !== "stage") GlobalStates.controlPanelOpen = false
+    // A card from a bar piece (battery, network…) puts away a page opened by a click: one panel from the bar at a time.
+    Connections {
+        target: IrisState
+        function onBubbleCardChanged(): void {
+            if (IrisState.bubbleCard && root.expanded && root.pinned && root.focusedOutput) root.expanded = false
+        }
+    }
     onExpandedChanged: {
         if (!root.expanded && root.page === "controls" && root.focusedOutput && IrisState.morphOwner !== "stage")
             GlobalStates.controlPanelOpen = false
