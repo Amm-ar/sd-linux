@@ -732,53 +732,16 @@ Item {
 
     Component {
         id: appsEntry
-        Flickable {
-            id: apps
-            property string kind: ""
-            readonly property real limit: zones.length / 4
-            implicitWidth: zones.vertical ? zones.pieceSize : Math.min(limit, buttons.implicitWidth)
-            implicitHeight: zones.vertical ? Math.min(limit, buttons.implicitHeight) : zones.pieceSize
-            contentWidth: buttons.implicitWidth
-            contentHeight: buttons.implicitHeight
-            clip: true
-            readonly property string sortingConsumer: "irisBarApps:" + zones.screenName
-            Component.onCompleted: CompositorService.setSortingConsumer(sortingConsumer, true)
-            Component.onDestruction: CompositorService.setSortingConsumer(sortingConsumer, false)
-            Grid {
-                id: buttons
-                rows: zones.vertical ? Math.max(1, appRows.count) : 1
-                flow: Grid.TopToBottom
-                Repeater {
-                    id: appRows
-                    model: IrisDockOrder.entries.filter(app => app.appId !== "SEPARATOR")
-                    MouseArea {
-                        id: button
-                        required property var modelData
-                        width: zones.pieceSize
-                        height: width
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        Accessible.role: Accessible.Button
-                        Accessible.name: modelData.appId
-                        onClicked: IrisDockOrder.activate(modelData)
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: IrisStyle.capsule(height)
-                            color: button.containsMouse ? IrisStyle.fillHover : "transparent"
-                        }
-                        SmartAppIcon {
-                            anchors.centerIn: parent
-                            icon: IrisPieces.appIcon(button.modelData.appId)
-                            fallback: "application-x-executable"
-                            iconSize: Math.round(zones.faceBox * 0.72)
-                            width: iconSize
-                            height: iconSize
-                        }
-                    }
-                }
-            }
+        IslandApps {
+            vertical: zones.vertical
+            size: zones.pieceSize
+            face: zones.faceBox
+            // Beside the window's buttons, the clock and the right side's pieces.
+            limit: Math.round(zones.length * 0.42)
+            screenName: zones.screenName
         }
     }
+
 
     Component {
         id: pieceEntry
@@ -1024,13 +987,17 @@ Item {
                 && current.ours.length > 0
             readonly property bool filled: IrisWindowSpot.fills(zones.screenName, current.window)
             readonly property string ours: IrisWindowSpot.leftToBar(zones.screenName, String(current.window?.app_id ?? ""))
+            // With the apps in the bar, their icons say which one is in use: only its buttons stay, where needed.
+            readonly property bool slim: zones.entries.some(list => list.includes("dockApps"))
             readonly property real maxTitle: Math.round(Math.min(280 * zones.d, zones.length * (current.buttons ? 0.16 : 0.22)))
-            implicitWidth: !current.window ? 0 : zones.vertical ? zones.pieceSize
+            implicitWidth: !current.window ? 0 : current.slim ? (current.buttons ? lights.width + Math.round(4 * zones.d) : 0)
+                : zones.vertical ? zones.pieceSize
                 : current.pad * 2 + current.iconSize + (label.text.length > 0 ? Math.round(8 * zones.d) + Math.min(current.maxTitle, label.implicitWidth) : 0)
                     + (current.buttons ? lights.width + Math.round(6 * zones.d) : 0)
-            implicitHeight: !current.window ? 0 : zones.vertical ? zones.pieceSize : zones.pieceSize
+            implicitHeight: !current.window || current.slim && !current.buttons ? 0 : zones.pieceSize
             SmartAppIcon {
                 id: icon
+                visible: !current.slim
                 x: zones.vertical ? Math.round((parent.width - width) / 2) : current.pad
                 anchors.verticalCenter: parent.verticalCenter
                 icon: IrisPieces.appIcon(String(current.window?.app_id ?? ""))
@@ -1039,7 +1006,7 @@ Item {
             }
             IrisText {
                 id: label
-                visible: !zones.vertical
+                visible: !zones.vertical && !current.slim
                 anchors.left: icon.right
                 anchors.leftMargin: Math.round(8 * zones.d)
                 anchors.verticalCenter: parent.verticalCenter

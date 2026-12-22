@@ -1,0 +1,234 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import qs
+import qs.services
+import qs.modules.common
+import qs.modules.common.widgets
+import qs.modules.iris.style
+import qs.modules.iris.components
+import qs.modules.iris.pieces
+import qs.modules.iris.state
+import qs.modules.iris.dock
+
+// The Dock in the bar: Applications, then pinned apps, then the others open. A dot under an open app, longer under the
+// one in use. A click opens, brings back or sets aside; an app with several windows lists them. Right-click: its menu.
+Flickable {
+    id: apps
+
+    property string kind: ""
+    property bool light: false
+    property var backdrop: null
+    property bool vertical: false
+    property real size: 32
+    property real face: 32
+    property real limit: 400
+    property string screenName: ""
+
+    readonly property real d: IrisStyle.density
+    readonly property bool launcher: Config.options?.iris?.dock?.launcher ?? true
+    readonly property var list: IrisDockOrder.entries
+    readonly property int focusedId: NiriService.activeWindow?.id ?? -1
+    readonly property color ink: apps.light ? IrisStyle.inkOnLight : IrisStyle.text
+
+    implicitWidth: apps.vertical ? apps.size : Math.min(apps.limit, row.implicitWidth)
+    implicitHeight: apps.vertical ? Math.min(apps.limit, row.implicitHeight) : apps.size
+    contentWidth: row.implicitWidth
+    contentHeight: row.implicitHeight
+    flickableDirection: apps.vertical ? Flickable.VerticalFlick : Flickable.HorizontalFlick
+    boundsBehavior: Flickable.StopAtBounds
+    clip: true
+
+    readonly property string sortingConsumer: "irisBarApps:" + apps.screenName
+    Component.onCompleted: CompositorService.setSortingConsumer(apps.sortingConsumer, true)
+    Component.onDestruction: CompositorService.setSortingConsumer(apps.sortingConsumer, false)
+
+    // The wheel walks along a row longer than its room.
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        enabled: row.implicitWidth > apps.width + 1 || row.implicitHeight > apps.height + 1
+        onWheel: event => {
+            const by = event.angleDelta.y !== 0 ? -event.angleDelta.y / 2 : -event.pixelDelta.y
+            if (apps.vertical) apps.contentY = Math.max(0, Math.min(apps.contentHeight - apps.height, apps.contentY + by))
+            else apps.contentX = Math.max(0, Math.min(apps.contentWidth - apps.width, apps.contentX + by))
+        }
+    }
+
+    function windowsOf(app): var { return Array.from(app?.toplevels ?? []) }
+    function nameOf(appId: string): string {
+        return IrisPieces.appName(AppSearch.lookupDesktopEntry(appId)) || appId
+    }
+    function launch(appId: string): void {
+        const entry = AppSearch.lookupDesktopEntry(appId)
+        if (entry) AppSearch.launchEntry(entry)
+    }
+    function focus(window): void {
+        const id = window?.niriWindowId
+        if (CompositorService.isNiri && id !== undefined) {
+            if (MinimizedWindows.isMinimized(id)) MinimizedWindows.restore(id)
+            else if (!IrisDockOrder.minimizeCurrent(window)) NiriService.focusWindow(id)
+        } else window?.activate()
+    }
+    function windowRows(app): var {
+        return apps.windowsOf(app).map(window => ({
+            text: String(window.title ?? "") || apps.nameOf(app.appId),
+            iconName: MinimizedWindows.isMinimized(window.niriWindowId ?? -1) ? "minimize"
+                : window.niriWindowId === apps.focusedId ? "radio_button_checked" : "select_window",
+            action: () => apps.focus(window)
+        }))
+    }
+    function menuFor(app): var {
+        const windows = apps.windowsOf(app)
+        const rows = [{ type: "header", text: apps.nameOf(app.appId), image: IrisPieces.appIcon(app.appId) }]
+        if (windows.length > 0) rows.push(...apps.windowRows(app), { type: "separator" })
+        rows.push({ text: Translation.tr("New window"), iconName: "open_in_new", action: () => apps.launch(app.appId) })
+        rows.push({ text: app.pinned ? Translation.tr("Unpin") : Translation.tr("Pin"), iconName: app.pinned ? "keep_off" : "keep",
+            action: () => TaskbarApps.togglePin(app.appId) })
+        if (windows.some(window => IrisDockOrder.canClose(window)))
+            rows.push({ text: windows.length > 1 ? Translation.tr("Close all windows") : Translation.tr("Close window"),
+                iconName: "close", danger: true, action: () => windows.forEach(window => IrisDockOrder.closeWindow(window)) })
+        return rows
+    }
+
+    Grid {
+        id: row
+        columns: apps.vertical ? 1 : 200
+        flow: apps.vertical ? Grid.TopToBottom : Grid.LeftToRight
+        verticalItemAlignment: Grid.AlignVCenter
+        horizontalItemAlignment: Grid.AlignHCenter
+
+        MouseArea {
+            id: launcherButton
+            visible: apps.launcher
+            width: apps.size
+            height: apps.size
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            Accessible.role: Accessible.Button
+            Accessible.name: Translation.tr("Applications")
+            onClicked: {
+                if (!GlobalStates.searchOpen && (Config.options?.iris?.dock?.launcherOpens ?? "apps") === "apps")
+                    IrisState.spotlightQuery = Config.options?.search?.prefix?.app ?? ">"
+                GlobalStates.searchOpen = !GlobalStates.searchOpen
+            }
+            Rectangle {
+                anchors.centerIn: parent
+                width: apps.face
+                height: width
+                radius: IrisStyle.capsule(height)
+                color: apps.ink
+                opacity: launcherButton.pressed ? 0.24 : launcherButton.containsMouse || GlobalStates.searchOpen ? 0.12 : 0
+                Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+            }
+            MaterialSymbol {
+                anchors.centerIn: parent
+                text: "apps"
+                iconSize: Math.round(apps.face * 0.62)
+                color: apps.ink
+            }
+        }
+
+        Repeater {
+            model: ScriptModel { values: apps.list; objectProp: "appId" }
+            delegate: Item {
+                id: slot
+                required property var modelData
+                readonly property bool gap: slot.modelData.appId === "SEPARATOR"
+                width: slot.gap ? (apps.vertical ? apps.size : Math.round(9 * apps.d)) : apps.size
+                height: slot.gap ? (apps.vertical ? Math.round(9 * apps.d) : apps.size) : apps.size
+
+                Rectangle {
+                    visible: slot.gap
+                    anchors.centerIn: parent
+                    width: apps.vertical ? Math.round(apps.face * 0.6) : 1
+                    height: apps.vertical ? 1 : Math.round(apps.face * 0.6)
+                    color: apps.ink
+                    opacity: 0.22
+                }
+
+                MouseArea {
+                    id: button
+                    visible: !slot.gap
+                    anchors.fill: parent
+                    readonly property var windows: apps.windowsOf(slot.modelData)
+                    readonly property bool open: button.windows.length > 0
+                    readonly property bool current: button.windows.some(window => window.niriWindowId === apps.focusedId)
+                    readonly property bool hidden: button.open && button.windows.every(window => MinimizedWindows.isMinimized(window.niriWindowId ?? -1))
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    Accessible.role: Accessible.Button
+                    Accessible.name: apps.nameOf(slot.modelData.appId)
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.RightButton) {
+                            menu.model = apps.menuFor(slot.modelData)
+                            menu.requestOpen()
+                        } else if (mouse.button === Qt.MiddleButton) {
+                            apps.launch(slot.modelData.appId)
+                            bounce.restart()
+                        } else if (button.windows.length > 1) {
+                            menu.model = apps.windowRows(slot.modelData)
+                            menu.requestOpen()
+                        } else if (IrisDockOrder.activate(slot.modelData)) {
+                            bounce.restart()
+                        }
+                        if (NiriService.inOverview && mouse.button === Qt.LeftButton && button.windows.length <= 1) NiriService.toggleOverview()
+                    }
+
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: apps.face
+                        height: width
+                        radius: IrisStyle.capsule(height)
+                        color: apps.ink
+                        opacity: button.pressed ? 0.24 : button.containsMouse ? 0.14 : button.current ? 0.1 : 0
+                        Behavior on opacity { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                    }
+                    SmartAppIcon {
+                        id: icon
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: apps.vertical ? 0 : -Math.round(1 * apps.d)
+                        icon: IrisPieces.appIcon(slot.modelData.appId)
+                        fallback: "application-x-executable"
+                        iconSize: Math.round(apps.face * 0.7)
+                        width: iconSize
+                        height: iconSize
+                        opacity: button.hidden ? 0.6 : 1
+                        scale: button.pressed ? IrisStyle.pressScale(0.9) : 1
+                        Behavior on scale { NumberAnimation { duration: IrisStyle.duration(120); easing.type: IrisStyle.feedbackEasing } }
+                        SequentialAnimation on anchors.verticalCenterOffset {
+                            id: bounce
+                            running: false
+                            NumberAnimation { to: -Math.round(4 * apps.d); duration: IrisStyle.duration(140); easing.type: Easing.OutCubic }
+                            NumberAnimation { to: apps.vertical ? 0 : -Math.round(1 * apps.d); duration: IrisStyle.duration(220); easing.type: Easing.OutBounce }
+                        }
+                    }
+                    // Open: a dot under it; the one in use, a short line.
+                    Rectangle {
+                        visible: button.open
+                        x: apps.vertical ? Math.round(1 * apps.d) : Math.round((parent.width - width) / 2)
+                        y: apps.vertical ? Math.round((parent.height - height) / 2) : parent.height - height - Math.round(2 * apps.d)
+                        readonly property real along: button.current ? Math.round(10 * apps.d) : Math.round(3 * apps.d)
+                        width: apps.vertical ? Math.round(3 * apps.d) : along
+                        height: apps.vertical ? along : Math.round(3 * apps.d)
+                        radius: Math.min(width, height) / 2
+                        color: button.current ? IrisStyle.accent : apps.ink
+                        opacity: button.current ? 1 : button.hidden ? 0.35 : 0.6
+                        Behavior on width { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+                        Behavior on height { NumberAnimation { duration: IrisStyle.duration(160); easing.type: IrisStyle.feedbackEasing } }
+                    }
+                    StyledToolTip {
+                        text: apps.nameOf(slot.modelData.appId)
+                        extraVisibleCondition: button.containsMouse && !menu.active
+                    }
+                    IrisDesktopMenu {
+                        id: menu
+                        anchorItem: button
+                        opensToward: apps.vertical ? "right" : "down"
+                    }
+                }
+            }
+        }
+    }
+}

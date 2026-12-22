@@ -21,5 +21,6 @@ DropRadar 1.0 DropRadar.qml
 IslandLiveGrid 1.0 IslandLiveGrid.qml
 FaceMark 1.0 FaceMark.qml
 IslandNoticeCard 1.0 IslandNoticeCard.qml
+IslandApps 1.0 IslandApps.qml
 IslandWorkspaces 1.0 IslandWorkspaces.qml
 IslandRim 1.0 IslandRim.qml
