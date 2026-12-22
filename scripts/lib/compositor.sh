@@ -90,25 +90,26 @@ compositor_enable_hyprland() {
 # starts the shell too), Umbriel's only when the person did not pick Niri alone. Nothing when none is installed.
 compositor_units() {
     local unit
-    for unit in niri.service umbriel.service rin-session.target hyprland-session.target; do
+    for unit in niri.service umbriel.service rin-session.target hyprland-session.target labwc-session.target; do
         systemctl --user cat "$unit" &>/dev/null || continue
         echo niri.service
         compositor_umbriel_wanted && echo umbriel.service
         systemctl --user cat rin-session.target &>/dev/null && echo rin-session.target
         compositor_hyprland_wanted && echo hyprland-session.target
+        systemctl --user cat labwc-session.target &>/dev/null && echo labwc-session.target
         return 0
     done
     return 1
 }
 
-# niri, umbriel, hyprland or nothing. Umbriel first: a nested one inherits the outer NIRI_SOCKET.
+# niri, umbriel, hyprland, labwc or nothing. Umbriel first: a nested one inherits the outer NIRI_SOCKET.
 compositor_name() {
     local desktop="${XDG_CURRENT_DESKTOP:-}"
     local token
     local -a desktops
     IFS=: read -ra desktops <<< "${desktop,,}"
     for token in "${desktops[@]}"; do
-        case "$token" in niri|umbriel|hyprland|jay|rin) echo "$token"; return 0 ;; esac
+        case "$token" in niri|umbriel|hyprland|jay|rin|labwc) echo "$token"; return 0 ;; esac
     done
     [[ -z "$desktop" ]] || return 0
     if [ -n "${RIN_SOCKET:-}" ] && [ -S "$RIN_SOCKET" ] && command -v rin >/dev/null 2>&1; then
@@ -206,4 +207,25 @@ compositor_sync_umbriel_from_niri() {
 
 compositor_sync_hyprland_from_niri() {
     _compositor_run __compositor-sync hyprland "$(_compositor_payload)" "${1:-${XDG_CONFIG_HOME:-$HOME/.config}/hypr}"
+}
+
+# labwc, the macOS-style session: its rc.xml, environment, autostart and shutdown into ~/.config/labwc, the sd-mac
+# title-bar theme into ~/.local/share/themes and labwc-session.target into the user manager. A file the person has
+# changed is kept, ours lands beside it as NAME.new. Nothing happens without labwc installed.
+compositor_install_labwc() {
+    local src="$1" config="${XDG_CONFIG_HOME:-$HOME/.config}" data="${XDG_DATA_HOME:-$HOME/.local/share}" name dest
+    command -v labwc >/dev/null 2>&1 && [[ -f "$src/rc.xml" ]] || return 0
+    mkdir -p "$config/labwc" "$config/systemd/user" "$data/themes" || return 1
+    for name in rc.xml environment autostart shutdown; do
+        dest="$config/labwc/$name"
+        if [[ -f "$dest" ]] && ! cmp -s "$src/$name" "$dest" && ! grep -q '^# sd-linux\|<!-- sd-linux' "$dest"; then
+            install -m 644 "$src/$name" "$dest.new" || return 1
+        else
+            install -m 644 "$src/$name" "$dest" || return 1
+        fi
+    done
+    rm -rf "$data/themes/sd-mac.part" && cp -r "$src/themes/sd-mac" "$data/themes/sd-mac.part" \
+        && rm -rf "$data/themes/sd-mac" && mv "$data/themes/sd-mac.part" "$data/themes/sd-mac" || return 1
+    install -m 644 "$REPO_ROOT/assets/systemd/labwc-session.target" "$config/systemd/user/labwc-session.target" 2>/dev/null \
+        || install -m 644 "$(dirname "${BASH_SOURCE[0]}")/../../assets/systemd/labwc-session.target" "$config/systemd/user/labwc-session.target"
 }

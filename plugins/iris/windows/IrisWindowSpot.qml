@@ -16,7 +16,7 @@ import qs.modules.iris.frame
 Singleton {
     id: root
 
-    readonly property bool wanted: CompositorService.isNiri && (Config.options?.iris?.bar?.windowButtons ?? true)
+    readonly property bool wanted: CompositorService.isNiri && !CompositorService.isLabwc && (Config.options?.iris?.bar?.windowButtons ?? true)
         && (Config.options?.iris?.bar?.windowButtonsOn ?? "window") === "window"
     property int gaps: 0
     property bool terminalRoom: false // kitty keeps an empty margin the buttons fit in
@@ -53,6 +53,7 @@ Singleton {
 
     // What the bar still has to show for the current window: everything, only minimize, or nothing.
     function leftToBar(output: string, appId: string): string {
+        if (CompositorService.isLabwc) return "" // every window has its own title bar there
         if (!root.wanted) return "all"
         return root.on(output) ? "" : root.ownOf(appId) ? "minimize" : "all"
     }

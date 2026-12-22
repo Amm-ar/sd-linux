@@ -1,0 +1,7 @@
+[Unit]
+Description=labwc session
+Documentation=man:labwc(1)
+# Started by labwc's autostart once the session's environment is in the user manager; stopped by its shutdown file.
+BindsTo=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target

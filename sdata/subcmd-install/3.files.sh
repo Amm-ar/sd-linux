@@ -183,6 +183,13 @@ case "${SKIP_QUICKSHELL}" in
       fi
     fi
 
+    # labwc, the macOS-style session, beside the chosen compositor whenever it is installed.
+    if compositor_install_labwc "defaults/labwc"; then
+      command -v labwc >/dev/null 2>&1 && log_success "labwc session ready"
+    else
+      log_warning "Could not write ~/.config/labwc"
+    fi
+
     if $_use_systemd && [[ -f "$_service_target" ]]; then
       if ensure_user_inir_service_enabled; then
         log_success "User inir.service enabled (wired to your compositor: Niri, Umbriel or both)"

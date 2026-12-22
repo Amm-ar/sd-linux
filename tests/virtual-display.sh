@@ -1,5 +1,5 @@
 #!/bin/bash
-# A second, invisible display running its own niri and shell, to test changes away from the real desktop.
+# A second, invisible display running its own niri (or labwc, with SD_COMPOSITOR=labwc) and shell, to test changes away from the real desktop.
 #   start [WIDTHxHEIGHT]   default 1920x1080; uses the repo's shell and plugins
 #   run COMMAND…           run something inside, e.g. run niri msg windows
 #   ipc TARGET FUNCTION…   talk to the shell inside
@@ -10,19 +10,19 @@
 # No audio, battery or touchscreen inside, and its settings are a throwaway copy. The modem is a pretend one
 # (fakes/fake_mm.py): `kill -USR1 $(cat ~/.cache/sd-linux-virtual/mm.pid)` delivers an SMS. 
 # CONFIG=default starts from the repo's settings instead of a copy of yours. SD_VIRTUAL=DIR lets two run side by side.
-# Touch: a line (edgeRight, pinch3) in ~/.touch. Needs xvfb, xdotool, grim and niri.
+# Touch: a line (edgeRight, pinch3) in ~/.touch. Needs xvfb, xdotool, grim and niri or labwc.
 set -u
-B=${SD_VIRTUAL:-${XDG_CACHE_HOME:-$HOME/.cache}/sd-linux-virtual}; R=$B/run; H=$B/home; REPO=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+B=${SD_VIRTUAL:-${XDG_CACHE_HOME:-$HOME/.cache}/sd-linux-virtual}; R=$B/run; H=$B/home; WM=${SD_COMPOSITOR:-$(cat "$B/wm" 2>/dev/null)}; WM=${WM:-niri}; REPO=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
 inside() {
     local w s; w=$(ls "$R" 2>/dev/null | grep -E '^wayland-[0-9]+$' | head -n1); s=$(ls "$R"/niri*.sock 2>/dev/null | head -n1)
-    env -i PATH="$B/bin:/usr/local/bin:/usr/bin:/bin" HOME="$H" USER="$USER" LANG=C.UTF-8 XDG_RUNTIME_DIR="$R" XDG_CURRENT_DESKTOP=niri \
+    env -i PATH="$B/bin:/usr/local/bin:/usr/bin:/bin" HOME="$H" USER="$USER" LANG=C.UTF-8 XDG_RUNTIME_DIR="$R" XDG_CURRENT_DESKTOP=$([ "$WM" = labwc ] && echo labwc:wlroots || echo niri) \
         XDG_SESSION_TYPE=wayland QT_QPA_PLATFORM=wayland QT_QPA_PLATFORMTHEME=kde LIBGL_ALWAYS_SOFTWARE=1 DBUS_SYSTEM_BUS_ADDRESS=unix:path=$R/system \
         ${w:+WAYLAND_DISPLAY=$w} ${s:+NIRI_SOCKET=$s} ${BUS:+DBUS_SESSION_BUS_ADDRESS=$BUS} "$@"
 }
 # NAME COMMAND…: in a session of its own, its real process id in NAME.pid and its output in NAME.log
 start_inside() { local n=$1; shift; inside setsid sh -c 'echo $$ > "$0"; exec "$@"' "$B/$n.pid" "$@" >"$B/$n.log" 2>&1 & }
 stop() {
-    for p in shell niri bluez mm system bus xvfb; do
+    for p in shell niri labwc bluez mm system bus xvfb; do
         [ -s "$B/$p.pid" ] && kill -- "-$(cat "$B/$p.pid")" 2>/dev/null && sleep 0.5
     done
     rm -rf "$B"
@@ -107,15 +107,24 @@ M
 import json, sys
 p, family = sys.argv[1:]; d = json.load(open(p)); d["panelFamily"] = family; json.dump(d, open(p, "w"))
 M
-    start_inside niri env -u QT_QPA_PLATFORM DISPLAY=":$n" niri
-    for _ in $(seq 20); do sleep 0.5; ls "$R"/niri*.sock >/dev/null 2>&1 && break; done; sleep 1
+    echo "$WM" > "$B/wm"
+    if [ "$WM" = labwc ]; then
+        mkdir -p "$H/.config/labwc" "$H/.local/share/themes"; cp "$REPO"/defaults/labwc/{rc.xml,environment} "$H/.config/labwc/"
+        cp -r "$REPO/defaults/labwc/themes/sd-mac" "$H/.local/share/themes/" # its autostart would reach the real session
+        start_inside labwc env -u QT_QPA_PLATFORM DISPLAY=":$n" WLR_BACKENDS=x11 WLR_RENDERER=pixman labwc
+        for _ in $(seq 20); do sleep 0.5; ls "$R"/wayland-[0-9] >/dev/null 2>&1 && break; done; sleep 1
+    else
+        start_inside niri env -u QT_QPA_PLATFORM DISPLAY=":$n" niri
+        for _ in $(seq 20); do sleep 0.5; ls "$R"/niri*.sock >/dev/null 2>&1 && break; done; sleep 1
+    fi
     echo ":$n" > "$B/display"
-    win=$(DISPLAY=":$n" xdotool search --name niri | head -n1)
+    if [ "$WM" = labwc ]; then win=$(DISPLAY=":$n" xwininfo -root -children | awk '/^ +0x/{print $1; exit}') # it has no name
+    else win=$(DISPLAY=":$n" xdotool search --name niri | head -n1); fi
     [ -n "$win" ] && DISPLAY=":$n" xdotool windowmove "$win" 0 0 windowsize "$win" "${size%x*}" "${size#*x}" windowfocus "$win"
     qs=$(ls -d "$HOME"/.local/share/inir/runtime/*/bin/qs 2>/dev/null | sort -V | tail -n1) # inir brings its own newer Qt
     start_inside shell env QS_DISABLE_CRASH_HANDLER=1 INIR_DISABLE_HOT_RELOAD=1 INIR_LAST_GOOD_WAIT=10 "${qs:-qs}" -n -p "$H/.config/quickshell/inir"
     for _ in $(seq 60); do sleep 0.5; grep -qE "desktop still|\[Plugins\].*failed to load|Failed to load configuration" "$B/shell.log" && break; done; sleep "${SETTLE:-3}"
-    inside niri msg outputs | grep -E 'Output|Logical size'; echo "shell log: $B/shell.log" ;;
+    [ "$WM" = niri ] && inside niri msg outputs | grep -E 'Output|Logical size'; echo "shell log: $B/shell.log" ;;
 run) shift; inside "$@" ;;
 ipc) shift; qs=$(ls -d "$HOME"/.local/share/inir/runtime/*/bin/qs | sort -V | tail -n1); inside "$qs" -p "$H/.config/quickshell/inir" ipc call "$@" ;;
 x) shift; DISPLAY=$(cat "$B/display") xdotool "$@" ;;

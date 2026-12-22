@@ -110,6 +110,18 @@ Settings shows Hyprland's own options: **Settings › Hyprland** in Material, th
 
 `inir update` and every Hyprland login refresh the files of iNiR's you never changed and keep the ones you did. Colours for borders follow your theme through `~/.local/state/quickshell/user/generated/hyprland-colors.lua`. Check a change with `hyprctl configerrors`.
 
+## labwc (macOS-style)
+
+labwc stacks windows like macOS: they overlap, keep real title bars with close, minimize and zoom on the left (the `sd-mac` theme), and maximize below the bar. It has no IPC, so the shell reads its window list (wlr-foreign-toplevel): one desktop per screen, no overview of workspaces.
+
+### Add it
+
+Install `labwc` and `wlr-randr` (for the screen scale), then run `./setup install` again: it writes `~/.config/labwc` and `labwc-session.target`, which starts the shell. Pick **labwc** on the login screen.
+
+### Where labwc settings live
+
+`~/.config/labwc/rc.xml` holds keys, mouse, touchpad and the title bar; `environment` the keyboard layouts and cursor; `autostart` the scale. After an edit run `labwc -r`. A file you changed is kept; setup's newer copy lands beside it as `NAME.new`.
+
 ## Jay (experimental)
 
 Jay's native window tree and foreign-toplevel notifications drive visible fullscreen detection, Game Mode, window presence, desktop power saving and supported window titles. Alt+Tab and Alt+Shift+Tab use iNiR's lightweight switcher: a stable cycle of foreign-toplevel handles across workspaces, with the cycle reset when Alt is released. Jay does not implement the foreign-toplevel minimize request. Material, Waffle and NiHiL use a native still for visible, uniquely identified windows in their existing dock/taskbar previews on qs-rs with image-copy capture support. Hidden or ambiguously matched windows retain the icon fallback; live streams, the visual window switcher and live pins are not yet integrated on Jay. With the matching workspace-manager runtime capability, the shared backend observes native workspace groups, output membership and active state, and can request workspace creation and activation. Material, Pill, iRiS, NiHiL and Waffle use these output-local workspace controls; Waffle Task View also resolves native window handles for activation and close. Moving windows between workspaces is not integrated with this model. Game performance uses native Wayland client PIDs; for XWayland it can resolve an unambiguous window using the optional `xprop` utility. FPS and frametime still require MangoHud telemetry.

@@ -9,7 +9,7 @@ import Quickshell.Wayland
 Singleton {
     id: root
 
-    // Which compositor the session runs: "niri", "umbriel", "rin", "hyprland" or "" (none iNiR drives).
+    // Which compositor the session runs: "niri", "umbriel", "rin", "hyprland", "labwc" or "" (none iNiR drives).
     property string compositor: ""
     property bool isHyprland: false
     // The window, workspace and output model every surface reads (NiriService) is live: Niri itself, Umbriel, Rin or
@@ -17,6 +17,8 @@ Singleton {
     property bool isNiri: false
     property bool isUmbriel: false
     property bool isRin: false
+    // labwc has no IPC: NiriService builds the model from its window list (wlr-foreign-toplevel).
+    property bool isLabwc: false
     readonly property bool isJay: compositor === "jay"
     property var jayWindows: []
     property bool jayTreeReady: false
@@ -461,6 +463,17 @@ Singleton {
 
     function detectCompositor() {
         // A compositor started inside another inherits the outer one's socket too: the desktop it names wins.
+        if (root._desktopIs("labwc") || (Quickshell.env("LABWC_PID") ?? "").length > 0) {
+            compositor = "labwc"
+            isLabwc = true
+            isRin = false
+            isUmbriel = false
+            isHyprland = false
+            isNiri = true
+            console.info("CompositorService: Detected labwc")
+            return
+        }
+        isLabwc = false
         if (root._desktopIs("jay")) {
             compositor = "jay"
             isRin = false

@@ -20,6 +20,7 @@ Singleton {
     // and serves the same model (UmbrielModel.js), so surfaces never need to branch on which one runs.
     readonly property bool umbriel: CompositorService.isUmbriel || CompositorService.isRin
     readonly property bool hyprland: CompositorService.isHyprland
+    readonly property bool labwc: CompositorService.isLabwc
     readonly property string socketPath: CompositorService.isRin ? CompositorService.rinSocket
         : CompositorService.isUmbriel ? CompositorService.umbrielSocket
         : CompositorService.isHyprland ? CompositorService.hyprlandSocketDir + "/.socket2.sock"
@@ -36,8 +37,8 @@ Singleton {
     property bool _windowSnapshotPending: false
     // Cached lists remain presentational during a reconnect. No action or
     // fullscreen decision is based on them until both snapshots are fresh.
-    readonly property bool modelReady: eventStreamSocket.isConnected && _workspaceSnapshotReady && _windowSnapshotReady
-    readonly property bool actionReady: modelReady && (root.umbriel || root.hyprland || requestSocket.socketConnected)
+    readonly property bool modelReady: (root.labwc || eventStreamSocket.isConnected) && _workspaceSnapshotReady && _windowSnapshotReady
+    readonly property bool actionReady: modelReady && (root.umbriel || root.hyprland || root.labwc || requestSocket.socketConnected)
 
     // Config load status (updated from ConfigLoaded event)
     property bool configLoaded: false
@@ -91,7 +92,7 @@ Singleton {
     DankSocket {
         id: eventStreamSocket
         path: root.socketPath
-        connected: CompositorService.isNiri
+        connected: CompositorService.isNiri && !root.labwc
 
         readonly property bool isConnected: socketConnected
         onConnectionStateChanged: {
@@ -182,6 +183,109 @@ Singleton {
         for (const request of pending)
             if (typeof request?.answer === "function" && request.text === "j/binds")
                 request.answer("")
+    }
+
+    // ── labwc ────────────────────────────────────────────────────────────────────────────────────────────────────
+    // No IPC: its window list (wlr-foreign-toplevel) is the whole model. One workspace per output, windows float,
+    // and minimize, maximize and fullscreen are labwc's own.
+    property var _labIds: new Map()
+    property int _labNext: 1
+    property var _labStamps: ({})
+    property string _labSeen: ""
+
+    Instantiator {
+        model: root.labwc ? ToplevelManager.toplevels : []
+        delegate: Connections {
+            required property var modelData
+            target: modelData
+            function onTitleChanged() { root._labwcRefresh() }
+            function onAppIdChanged() { root._labwcRefresh() }
+            function onActivatedChanged() { root._labwcRefresh() }
+            function onMinimizedChanged() { root._labwcRefresh() }
+            function onMaximizedChanged() { root._labwcRefresh() }
+            function onFullscreenChanged() { root._labwcRefresh() }
+            function onScreensChanged() { root._labwcRefresh() }
+        }
+        onObjectAdded: root._labwcRefresh()
+        onObjectRemoved: root._labwcRefresh()
+    }
+    Connections {
+        target: root.labwc ? Quickshell : null
+        function onScreensChanged(): void { root._labwcRefresh() }
+    }
+    Component.onCompleted: if (root.labwc) root._labwcRefresh()
+    onLabwcChanged: if (root.labwc) root._labwcRefresh()
+
+    Timer {
+        id: labwcRefreshTimer
+        interval: 16
+        onTriggered: root._labwcApply()
+    }
+    function _labwcRefresh(): void {
+        if (root.labwc) labwcRefreshTimer.restart()
+    }
+
+    function _labwcToplevel(id): var {
+        for (const [toplevel, known] of root._labIds) if (known === id) return toplevel
+        return null
+    }
+
+    function _labwcApply(): void {
+        if (!root.labwc) return
+        const screens = Quickshell.screens
+        const outs = {}
+        for (const s of screens) outs[s.name] = { name: s.name, make: s.manufacturer ?? "", model: s.model ?? "", serial: null,
+            physical_size: [0, 0], modes: [], current_mode: null, vrr_supported: false, vrr_enabled: false, powered: true,
+            logical: { x: s.x, y: s.y, width: s.width, height: s.height, scale: s.devicePixelRatio, transform: "Normal" } }
+        const list = Array.from(ToplevelManager.toplevels.values ?? [])
+        const live = new Set(list)
+        for (const known of Array.from(root._labIds.keys())) if (!live.has(known)) root._labIds.delete(known)
+        const now = Date.now(), stamps = {}
+        const next = list.map(t => {
+            let id = root._labIds.get(t)
+            if (!id) { id = root._labNext++; root._labIds.set(t, id) }
+            const output = t.screens?.[0]?.name ?? screens[0]?.name ?? ""
+            const was = root._labStamps[id]
+            stamps[id] = t.activated && !was?.active ? { at: now, active: true } : { at: was?.at ?? 0, active: !!t.activated }
+            const at = stamps[id].at
+            return { id: id, title: t.title ?? "", app_id: t.appId ?? "", pid: null,
+                workspace_id: Math.max(0, screens.findIndex(s => s.name === output)) + 1,
+                is_focused: !!t.activated, is_floating: true, is_urgent: false,
+                focus_timestamp: at > 0 ? { secs: Math.floor(at / 1000), nanos: (at % 1000) * 1e6 } : null,
+                layout: { pos_in_scrolling_layout: null, tile_size: [0, 0], window_size: [0, 0],
+                    tile_pos_in_workspace_view: null, window_offset_in_tile: [0, 0] },
+                is_fullscreen: !!t.fullscreen, is_maximized: !!t.maximized, is_minimized: !!t.minimized,
+                is_visible: !t.minimized, output: output }
+        })
+        root._labStamps = stamps
+        const focused = next.find(w => w.is_focused)
+        const focusOutput = focused?.output || root.currentOutput || screens[0]?.name || ""
+        const nextWorkspaces = screens.map((s, i) => ({ id: i + 1, idx: 1, name: null, output: s.name, is_active: true,
+            is_focused: s.name === focusOutput, is_urgent: false,
+            active_window_id: next.find(w => w.is_focused && w.output === s.name)?.id ?? null }))
+        const seen = JSON.stringify([outs, nextWorkspaces, next])
+        if (seen === root._labSeen) return
+        const outsText = JSON.stringify(outs)
+        if (!root._labSeen.startsWith("[" + outsText)) root.handleOutputsChanged({ outputs: outs })
+        root._labSeen = seen
+        root.handleWorkspacesChanged({ workspaces: nextWorkspaces })
+        root._applyWindowSnapshot(next)
+    }
+
+    function _labwcAct(request): bool {
+        const action = request?.Action
+        if (!action) return false
+        const name = Object.keys(action)[0], args = action[name] ?? {}
+        const t = root._labwcToplevel(args.id ?? args.window_id ?? root.activeWindow?.id)
+        if (!t) return false
+        switch (name) {
+        case "FocusWindow": if (t.minimized) t.minimized = false; t.activate(); return true
+        case "CloseWindow": t.close(); return true
+        case "MinimizeWindow": t.minimized = true; return true
+        case "MaximizeWindowToEdges": case "MaximizeColumn": t.maximized = !t.maximized; return true
+        case "FullscreenWindow": case "ToggleWindowedFullscreen": t.fullscreen = !t.fullscreen; return true
+        }
+        return false
     }
 
     // ── Umbriel ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1403,6 +1507,8 @@ Singleton {
         if (!root.actionReady) return false
         if (root.hyprland)
             return root._hyprAct(request)
+        if (root.labwc)
+            return root._labwcAct(request)
         if (root.umbriel)
             return root._umbrielEnqueueAction(request)
         if (!CompositorService.isNiri || !requestSocket.socketConnected)
@@ -1435,7 +1541,7 @@ Singleton {
 
     function toggleOverview() {
         if (!root.actionReady) return false
-        if (root.hyprland) {
+        if (root.hyprland || root.labwc) {
             GlobalStates.toggleOverview(root.currentOutput)
             return true
         }
@@ -1548,7 +1654,7 @@ Singleton {
     }
 
     // Rin puts a window away itself, and a tile comes back where it was: no stash workspace there.
-    readonly property bool minimizeAvailable: CompositorService.isRin
+    readonly property bool minimizeAvailable: CompositorService.isRin || root.labwc
     function minimizeWindow(windowId): bool {
         return root.minimizeAvailable && send({ "Action": { "MinimizeWindow": { "id": windowId } } })
     }
