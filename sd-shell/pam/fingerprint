@@ -1,0 +1,3 @@
+# sd-shell lock screen: the fingerprint, like Touch ID, while the password field waits.
+auth required pam_fprintd.so max-tries=3 timeout=60
+account required pam_permit.so

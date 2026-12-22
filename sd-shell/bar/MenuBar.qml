@@ -52,15 +52,15 @@ PanelWindow {
         id: systemMenu
         opener: systemButton
         rows: [
-            { text: "About This Computer", action: () => bar.run(["sd-shell-ipc", "settings", "about"]) },
+            { text: "About This Computer", action: () => bar.run([Quickshell.shellDir + "/bin/sd-shell-ipc", "settings", "about"]) },
             { separator: true },
-            { text: "System Settings…", action: () => bar.run(["sd-shell-ipc", "settings", "open"]) },
+            { text: "System Settings…", action: () => bar.run([Quickshell.shellDir + "/bin/sd-shell-ipc", "settings", "open"]) },
             { separator: true },
             { text: "Sleep", action: () => bar.run(["systemctl", "suspend"]) },
             { text: "Restart…", action: () => bar.run(["systemctl", "reboot"]) },
             { text: "Shut Down…", action: () => bar.run(["systemctl", "poweroff"]) },
             { separator: true },
-            { text: "Lock Screen", action: () => bar.run(["loginctl", "lock-session"]) },
+            { text: "Lock Screen", action: () => bar.run([Quickshell.shellDir + "/bin/sd-shell-ipc", "lock", "now"]) },
             { text: "Log Out…", action: () => bar.run(["labwc", "--exit"]) }
         ]
     }
@@ -104,6 +104,13 @@ PanelWindow {
             Timer { interval: 15000; running: true; repeat: true; triggeredOnStart: true; onTriggered: nm.running = true }
         }
         BarButton {
+            open: Shell.controlCenterOpen
+            onClicked: Shell.openOnly("control")
+            Symbol { anchors.verticalCenter: parent.verticalCenter; text: "toggle_on"; size: 18; fill: 1 }
+        }
+        BarButton {
+            open: Shell.notificationCenterOpen
+            onClicked: Shell.openOnly("notifications")
             Text {
                 SystemClock { id: clock; precision: SystemClock.Minutes }
                 text: Qt.formatDateTime(clock.date, Settings.data.clock24 ? "ddd d MMM  HH:mm" : "ddd d MMM  h:mm AP")

@@ -1,0 +1,122 @@
+#!/bin/bash
+# sd-appearance dark|light
+# The labwc (macOS-style) session's apps follow the shell's scheme: GTK and Firefox through the portal's
+# colour-scheme, Qt and KDE apps through kdeglobals, labwc's title bars, and kitty in macOS Terminal's colours.
+# Run by sd-shell on every scheme change; safe to run by hand.
+set -u
+mode=${1:-}
+[[ $mode == dark || $mode == light ]] || { echo "usage: sd-appearance dark|light" >&2; exit 2; }
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+
+# GTK, Firefox, Chromium, Electron (through the portal) and the icons
+if command -v gsettings >/dev/null; then
+    if [[ $mode == dark ]]; then
+        gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+        gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark
+    else
+        # prefer-light, not default: kitty and some apps read default as "no preference"
+        gsettings set org.gnome.desktop.interface color-scheme prefer-light 2>/dev/null \
+            || gsettings set org.gnome.desktop.interface color-scheme default
+        gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3
+    fi
+    [[ -d $data/icons/WhiteSur-$mode ]] && gsettings set org.gnome.desktop.interface icon-theme "WhiteSur-$mode"
+fi
+
+# Qt and KDE apps: the colour scheme's groups copied into kdeglobals (they watch it)
+scheme=/usr/share/color-schemes/$([[ $mode == dark ]] && echo BreezeDark || echo BreezeLight).colors
+if [[ -f $scheme && -f $config/kdeglobals ]]; then
+    python3 - "$scheme" "$config/kdeglobals" "$mode" <<'P'
+import configparser, sys
+src, dest, mode = sys.argv[1:]
+def load(path):
+    c = configparser.RawConfigParser(strict=False, interpolation=None); c.optionxform = str
+    c.read(path, encoding="utf-8"); return c
+s, d = load(src), load(dest)
+for section in s.sections():
+    if section.startswith("Colors:") or section in ("WM",):
+        if not d.has_section(section): d.add_section(section)
+        for k, v in s.items(section): d.set(section, k, v)
+if not d.has_section("General"): d.add_section("General")
+d.set("General", "ColorScheme", "BreezeDark" if mode == "dark" else "BreezeLight")
+if not d.has_section("Icons"): d.add_section("Icons")
+d.set("Icons", "Theme", f"WhiteSur-{mode}")
+with open(dest + ".part", "w", encoding="utf-8") as f: d.write(f, space_around_delimiters=False)
+import os; os.replace(dest + ".part", dest)
+P
+fi
+
+# labwc's title bars: the sd-mac theme is a link to its dark or light side
+if [[ -d $data/themes/sd-mac-$mode ]]; then
+    ln -sfn "sd-mac-$mode" "$data/themes/sd-mac.next" && mv -fT "$data/themes/sd-mac.next" "$data/themes/sd-mac"
+    if [[ -n ${LABWC_PID:-} ]]; then kill -HUP "$LABWC_PID" 2>/dev/null; else pkill -HUP -x labwc 2>/dev/null; fi
+fi
+
+# kitty: it follows the portal's colour-scheme by itself through these two files; macOS Terminal's Basic colours
+mkdir -p "$config/kitty"
+palette='color0 #000000
+color1 #c23621
+color2 #25bc24
+color3 #adad27
+color4 #492ee1
+color5 #d338d3
+color6 #33bbc8
+color7 #cbcccd
+color8 #818383
+color9 #fc391f
+color10 #31e722
+color11 #eaec23
+color12 #5833ff
+color13 #f935f8
+color14 #14f0f0
+color15 #e9ebeb'
+write() { [[ -f $1 ]] && ! grep -q '^# sd-linux' "$1" && return; printf '%s\n' "$2" > "$1"; }
+write "$config/kitty/light-theme.auto.conf" "# sd-linux: macOS Terminal, Basic (light)
+background #ffffff
+foreground #000000
+cursor #7f7f7f
+cursor_text_color #ffffff
+selection_background #b4d5fe
+selection_foreground none
+url_color #0b6ed0
+active_border_color #007aff
+inactive_border_color #d1d1d6
+active_tab_background #ffffff
+active_tab_foreground #000000
+inactive_tab_background #e5e5ea
+inactive_tab_foreground #6e6e73
+tab_bar_background #e5e5ea
+$palette"
+write "$config/kitty/dark-theme.auto.conf" "# sd-linux: macOS Terminal, Basic (dark)
+background #1e1e1e
+foreground #ffffff
+cursor #a0a0a0
+cursor_text_color #1e1e1e
+selection_background #3f638b
+selection_foreground none
+url_color #4ea1ff
+active_border_color #0a84ff
+inactive_border_color #3a3a3c
+active_tab_background #2c2c2e
+active_tab_foreground #ffffff
+inactive_tab_background #1e1e1e
+inactive_tab_foreground #a1a1a6
+tab_bar_background #1e1e1e
+$palette"
+# no preference reads light, as a Mac's default
+light=$(cat "$config/kitty/light-theme.auto.conf")
+write "$config/kitty/no-preference-theme.auto.conf" "${light/Basic (light)/Basic (no preference: light)}"
+# kitty's look as macOS Terminal's: little padding, a block cursor, no trail; included last, the person's file above it
+write "$config/kitty/sd-mac.conf" "# sd-linux: kitty as macOS Terminal looks
+window_margin_width 0
+window_padding_width 4 6
+cursor_shape block
+cursor_trail 0
+tab_bar_style separator
+tab_separator \" | \"
+font_size 11.5"
+if [[ -f $config/kitty/kitty.conf ]] && ! grep -qx 'include sd-mac.conf' "$config/kitty/kitty.conf"; then
+    printf '\n# sd-linux: the Mac look, last so it wins\ninclude sd-mac.conf\n' >> "$config/kitty/kitty.conf"
+fi
+pkill -USR1 -x kitty 2>/dev/null # kitty reloads its config
+exit 0

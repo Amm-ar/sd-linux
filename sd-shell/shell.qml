@@ -10,6 +10,7 @@ import qs.launchpad
 import qs.osd
 import qs.notifications
 import qs.polkit
+import qs.lock
 
 // sd-shell: a Mac-style desktop on labwc, written for sd-linux.
 ShellRoot {
@@ -20,5 +21,8 @@ ShellRoot {
     Variants { model: Quickshell.screens; Osd {} }
     Variants { model: Quickshell.screens; Banners {} }
     Variants { model: Quickshell.screens; WallpaperPicker {} }
+    Variants { model: Quickshell.screens; ControlCenter {} }
+    Variants { model: Quickshell.screens; NotificationCenter {} }
     Auth {}
+    Lock {}
 }

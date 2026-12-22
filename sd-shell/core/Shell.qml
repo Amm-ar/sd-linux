@@ -6,6 +6,16 @@ import Quickshell.Io
 // What is open, and the commands keys and scripts send: sd-shell-ipc TARGET FUNCTION [ARG].
 Singleton {
     id: root
+    // Apps follow light and dark: GTK, Firefox, Qt, labwc's title bars and kitty (bin/sd-appearance).
+    readonly property bool dark: Theme.dark
+    onDarkChanged: Quickshell.execDetached([Quickshell.shellDir + "/bin/sd-appearance", root.dark ? "dark" : "light"])
+    property bool controlCenterOpen: false
+    property bool notificationCenterOpen: false
+    // One panel from the menu bar at a time.
+    function openOnly(which: string): void {
+        root.controlCenterOpen = which === "control" ? !root.controlCenterOpen : false
+        root.notificationCenterOpen = which === "notifications" ? !root.notificationCenterOpen : false
+    }
     property bool launchpadOpen: false
     property bool wallpaperPickerOpen: false
     // An app carried from Launchpad over the Dock: { appId, x, done } (Dock.takeIncoming), null when it leaves.
