@@ -115,7 +115,7 @@ Flickable {
         const entry = AppSearch.lookupDesktopEntry(appId)
         if (entry) AppSearch.launchEntry(entry)
     }
-    function focus(window): void {
+    function focusWindow(window): void {
         const id = window?.niriWindowId
         if (CompositorService.isNiri && id !== undefined) {
             if (MinimizedWindows.isMinimized(id)) MinimizedWindows.restore(id)
@@ -127,7 +127,7 @@ Flickable {
             text: String(window.title ?? "") || apps.nameOf(app.appId),
             iconName: MinimizedWindows.isMinimized(window.niriWindowId ?? -1) ? "minimize"
                 : window.niriWindowId === apps.focusedId ? "radio_button_checked" : "select_window",
-            action: () => apps.focus(window)
+            action: () => apps.focusWindow(window)
         }))
     }
     function menuFor(app): var {
