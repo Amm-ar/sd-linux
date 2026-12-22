@@ -34,6 +34,7 @@ Singleton {
             property string userName: ""
             property string accent: "blue"
             property bool dockDots: true
+            property bool terminalSwapped: false
         }
     }
 }

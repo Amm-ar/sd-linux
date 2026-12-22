@@ -1,0 +1,4 @@
+#!/bin/sh
+# sd-terminal — the terminal: Ghostty when it is installed, else kitty.
+if command -v ghostty >/dev/null 2>&1; then exec ghostty "$@"; fi
+exec kitty "$@"

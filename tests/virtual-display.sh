@@ -110,7 +110,7 @@ p, family = sys.argv[1:]; d = json.load(open(p)); d["panelFamily"] = family; jso
 M
     echo "$WM" > "$B/wm"
     if [ "$WM" = labwc ]; then
-        mkdir -p "$H/.config/labwc" "$H/.local/share/themes"; cp "$REPO"/defaults/labwc/{rc.xml,environment} "$H/.config/labwc/"
+        mkdir -p "$H/.config/labwc" "$H/.local/share/themes"; cp "$REPO"/defaults/labwc/{rc.xml,environment} "$H/.config/labwc/"; [ -n "${SD_SHELL:-}" ] && cp "$REPO/sd-shell/dots/labwc/rc.xml" "$H/.config/labwc/rc.xml"
         cp -r "$REPO"/defaults/labwc/themes/sd-mac-{dark,light} "$H/.local/share/themes/"; ln -s sd-mac-dark "$H/.local/share/themes/sd-mac" # its autostart would reach the real session
         start_inside labwc env -u QT_QPA_PLATFORM DISPLAY=":$n" WLR_BACKENDS=x11 WLR_RENDERER=pixman labwc
         for _ in $(seq 20); do sleep 0.5; ls "$R"/wayland-[0-9] >/dev/null 2>&1 && break; done; sleep 1
@@ -123,6 +123,8 @@ M
     else win=$(DISPLAY=":$n" xdotool search --name niri | head -n1); fi
     [ -n "$win" ] && DISPLAY=":$n" xdotool windowmove "$win" 0 0 windowsize "$win" "${size%x*}" "${size#*x}" windowfocus "$win"
     if [ -n "${SD_SHELL:-}" ]; then # sd-shell, our own, with Debian's quickshell
+        # its commands, from the repo: they reach this display's shell (its own XDG_RUNTIME_DIR), never the real one
+        for c in sd-shell-ipc sd-screenshot sd-terminal sd-lock; do ln -sf "$REPO/sd-shell/bin/$c" "$B/bin/$c"; done
         mkdir -p "$H/.config/sd-shell"; [ -f "$HOME/.config/sd-shell/settings.json" ] && cp "$HOME/.config/sd-shell/settings.json" "$H/.config/sd-shell/"
         start_inside shell env QS_DISABLE_CRASH_HANDLER=1 QML_DISABLE_DISTANCEFIELD=1 qs -n -p "$REPO/sd-shell"
         sleep "${SETTLE:-4}"; echo "shell log: $B/shell.log"; exit 0

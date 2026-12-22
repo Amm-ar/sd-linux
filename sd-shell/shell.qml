@@ -34,6 +34,7 @@ ShellRoot {
     SettingsWindow {}
     Clipboard {}
     Clean {}
+    Switcher {}
     // The screens' scale, from System Settings › Displays, set at start and on every change.
     Process {
         id: scaler

@@ -58,10 +58,10 @@
     <keybind key="W-h"><action name="Iconify" /></keybind>
     <keybind key="W-C-f"><action name="ToggleFullscreen" /></keybind>
     <keybind key="W-f"><action name="ToggleMaximize" /></keybind>
-    <keybind key="W-Tab"><action name="NextWindow" /></keybind>
-    <keybind key="W-S-Tab"><action name="PreviousWindow" /></keybind>
-    <keybind key="A-Tab"><action name="NextWindow" /></keybind>
-    <keybind key="A-S-Tab"><action name="PreviousWindow" /></keybind>
+    <keybind key="W-Tab"><action name="Execute" command="sd-shell-ipc switcher next super" /></keybind>
+    <keybind key="W-S-Tab"><action name="Execute" command="sd-shell-ipc switcher previous super" /></keybind>
+    <keybind key="A-Tab"><action name="Execute" command="sd-shell-ipc switcher next alt" /></keybind>
+    <keybind key="A-S-Tab"><action name="Execute" command="sd-shell-ipc switcher previous alt" /></keybind>
     <keybind key="W-grave"><action name="NextWindow" /></keybind>
     <keybind key="W-Left"><action name="SnapToEdge" direction="left" /></keybind>
     <keybind key="W-Right"><action name="SnapToEdge" direction="right" /></keybind>
@@ -77,8 +77,8 @@
     <keybind key="W-S-x"><action name="Execute" command="sd-screenshot ocr" /></keybind>
 
     <!-- kept from the niri session -->
-    <keybind key="W-t"><action name="Execute" command="kitty" /></keybind>
-    <keybind key="W-Return"><action name="Execute" command="kitty" /></keybind>
+    <keybind key="W-t"><action name="Execute" command="sd-terminal" /></keybind>
+    <keybind key="W-Return"><action name="Execute" command="sd-terminal" /></keybind>
     <keybind key="W-e"><action name="Execute" command="nautilus" /></keybind>
     <keybind key="W-b"><action name="Execute" command="firefox-esr" /></keybind>
     <keybind key="W-v"><action name="Execute" command="sd-shell-ipc clipboard toggle" /></keybind>

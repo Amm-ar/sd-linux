@@ -1,0 +1,14 @@
+# sd-linux: Ghostty as macOS Terminal looks. Light or dark follows the system.
+font-family = JetBrains Mono
+font-size = 11.5
+theme = light:sd-light,dark:sd-dark
+window-decoration = server
+window-padding-x = 6
+window-padding-y = 4
+window-padding-balance = true
+cursor-style = block
+cursor-style-blink = true
+confirm-close-surface = false
+shell-integration-features = no-cursor
+mouse-hide-while-typing = true
+copy-on-select = false

@@ -8,6 +8,25 @@ Singleton {
     id: root
     readonly property var windows: Array.from(ToplevelManager.toplevels.values ?? [])
     readonly property var active: ToplevelManager.activeToplevel
+    // Apps by when they were last in front, the latest first (the app switcher's order).
+    property var recent: []
+    function idOf(window): string { return root.entryFor(window?.appId ?? "")?.id || String(window?.appId ?? "") }
+    onActiveChanged: if (root.active) { const id = root.idOf(root.active); root.recent = [id].concat(root.recent.filter(r => r !== id)).slice(0, 40) }
+    // Open apps, latest first: each once, with its windows.
+    readonly property var openApps: {
+        const ids = []
+        for (const w of root.windows) { const id = root.idOf(w); if (id && !ids.includes(id)) ids.push(id) }
+        return ids.sort((a, b) => { const ia = root.recent.indexOf(a), ib = root.recent.indexOf(b)
+            return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) })
+    }
+    // Brings an app forward: its last window, shown again if it was minimized (never minimizes, unlike a Dock click).
+    function bringForward(appId: string): void {
+        const list = root.windowsOf(appId)
+        const w = list.find(x => x.activated) ?? list[list.length - 1]
+        if (!w) return
+        if (w.minimized) w.minimized = false
+        w.activate()
+    }
     // Desktop entries by id, rebuilt as the list changes (DesktopEntries.byId is not reactive and empty at first).
     readonly property var byId: {
         const map = {}

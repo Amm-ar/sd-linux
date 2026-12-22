@@ -15,6 +15,12 @@ Singleton {
     Component.onCompleted: Qt.callLater(root.applyAppearance)
     // Brings up the touchscreen's gestures (core/Touch.qml) with the shell.
     readonly property string touchscreen: Touch.device
+    // Ghostty installed: it takes kitty's place in the Dock, once.
+    readonly property bool ghostty: Apps.byId["com.mitchellh.ghostty"] !== undefined
+    onGhosttyChanged: if (root.ghostty && Settings.ready && !Settings.data.terminalSwapped) {
+        Settings.data.pinned = Array.from(Settings.data.pinned).map(p => String(p).toLowerCase() === "kitty" ? "com.mitchellh.ghostty" : String(p))
+        Settings.data.terminalSwapped = true
+    }
     property bool spotlightOpen: false
     property bool settingsOpen: false
     property string settingsPane: "general"

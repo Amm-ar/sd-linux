@@ -1,3 +1,4 @@
 module qs.extras
 Clean 1.0 Clean.qml
 Clipboard 1.0 Clipboard.qml
+Switcher 1.0 Switcher.qml
