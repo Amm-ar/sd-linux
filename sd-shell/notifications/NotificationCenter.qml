@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import qs.core
@@ -94,7 +95,8 @@ PanelWindow {
             Item {
                 width: parent.width; height: 22
                 visible: root.items.length > 0
-                Text { anchors.verticalCenter: parent.verticalCenter; x: 4; text: "Notifications"; color: "#ffffff"; style: Text.Raised; styleColor: "#66000000"; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Bold }
+                Text { anchors.verticalCenter: parent.verticalCenter; x: 4; text: "Notifications"; color: "#ffffff"; font.family: Theme.font; font.pixelSize: 13; font.weight: Font.Bold
+                    layer.enabled: true; layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "#99000000"; shadowBlur: 0.3; shadowVerticalOffset: 1; shadowHorizontalOffset: 0 } }
                 MouseArea {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     width: clear.implicitWidth + 16; height: 22

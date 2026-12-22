@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
@@ -140,8 +141,11 @@ PanelWindow {
                     text: desk.labelFor(item.fileName, item.fileSuffix)
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideMiddle
-                    color: "#ffffff"; style: item.chosen ? Text.Normal : Text.Raised; styleColor: "#99000000"
+                    color: "#ffffff"
                     font.family: Theme.font; font.pixelSize: 12; font.weight: Font.Medium
+                    // A soft shadow, as under the Mac's desktop labels (a hard one-pixel copy looks jagged at 125%)
+                    layer.enabled: !item.chosen
+                    layer.effect: MultiEffect { shadowEnabled: true; shadowColor: "#ff000000"; shadowBlur: 0.5; shadowVerticalOffset: 1; shadowHorizontalOffset: 0 }
                 }
             }
             Menu {

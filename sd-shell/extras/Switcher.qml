@@ -25,6 +25,13 @@ Scope {
         }
         root.chosen = (root.chosen + by + root.apps.length) % root.apps.length
     }
+    // The release of the held key, read from the keyboards themselves (bin/sd-held): a quick Super-Tab is over before
+    // this window has the keyboard, and then switches at once, as a Mac's does.
+    Process {
+        running: root.open
+        command: [Quickshell.shellDir + "/bin/sd-held", root.held]
+        stdout: SplitParser { onRead: line => { if (line === "up") root.choose() } }
+    }
     function choose(): void {
         if (!root.open) return
         root.open = false
@@ -63,7 +70,8 @@ Scope {
             focus: true
             Keys.onPressed: event => {
                 const shift = (event.modifiers & Qt.ShiftModifier) !== 0
-                if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab || event.key === Qt.Key_QuoteLeft) root.step(shift || event.key === Qt.Key_Backtab ? -1 : 1, root.held)
+                if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) root.step(shift || event.key === Qt.Key_Backtab ? -1 : 1, root.held)
+                else if (event.key === Qt.Key_QuoteLeft || event.key === Qt.Key_AsciiTilde) root.step(-1, root.held)   // Command-` goes back
                 else if (event.key === Qt.Key_Right) root.step(1, root.held)
                 else if (event.key === Qt.Key_Left) root.step(-1, root.held)
                 else if (event.key === Qt.Key_Q) root.quit()
