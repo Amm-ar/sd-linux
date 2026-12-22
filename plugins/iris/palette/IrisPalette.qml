@@ -144,7 +144,12 @@ Item {
     readonly property bool dockNotch: Config.options?.iris?.dock?.notch ?? false
     readonly property real dockTop: root.height - IrisFrame.dockBand - IrisFrame.dockMargin
     readonly property real dockWidth: (IrisState.dockBody?.[root.screen?.name ?? ""] ?? []).find(body => body.id === "dock")?.width ?? Math.round(480 * IrisStyle.density)
-    readonly property bool fromIsland: !root.fromDock && String(root.options?.opens ?? "floating") === "island"
+    // Under the Applications button of the apps in the bar, its left edge with the button's.
+    readonly property var barAnchor: !root.fromDock && IrisState.spotlightFromBar?.screen === (root.screen?.name ?? "")
+        ? IrisState.spotlightFromBar : null
+    readonly property bool fromBar: root.barAnchor !== null
+    readonly property real barTop: root.fromBar ? Math.round(Math.max(root.edgeClear("top"), root.barAnchor.y - IrisFrame.band + 8 * IrisStyle.density)) : 0
+    readonly property bool fromIsland: !root.fromDock && !root.fromBar && String(root.options?.opens ?? "floating") === "island"
         && root.island !== null && root.island.width > 0
     readonly property bool islandBottom: root.island?.bottomEdge ?? false
     readonly property string islandSide: root.island?.vertical ? String(root.island.edge) : ""
@@ -483,11 +488,12 @@ Item {
                 radius: IrisStyle.surfaceRadius("spotlight", IrisStyle.radiusPanel)
                 width: Math.max(320, Math.min(root.width - 32, Math.max(480, Number(root.options?.width ?? 640) * stage.d,
                     root.fromDock ? root.dockWidth + 48 * stage.d : 0)))
-                x: !root.fromIsland ? (root.width - width) / 2
+                x: root.fromBar ? Math.round(Math.max(8, Math.min(root.width - width - 8, root.barAnchor.x - IrisFrame.band)))
+                    : !root.fromIsland ? (root.width - width) / 2
                     : root.islandSide === "left" ? Math.round(root.island.x - IrisFrame.band)
                     : root.islandSide === "right" ? Math.round(root.island.x - IrisFrame.band + root.island.width - width)
                     : Math.round(Math.max(8, Math.min(root.width - width - 8, root.island.x - IrisFrame.band + root.island.width / 2 - width / 2)))
-                y: root.fromDock ? Math.round(root.dockTop - height) : !root.fromIsland ? Math.max(72, Math.round(root.height * 0.2))
+                y: root.fromDock ? Math.round(root.dockTop - height) : root.fromBar ? root.barTop : !root.fromIsland ? Math.max(72, Math.round(root.height * 0.2))
                     : root.islandSide.length > 0 ? Math.round(Math.max(8, Math.min(root.height - height - 8,
                         root.island.y - IrisFrame.band + root.island.height / 2 - height / 2)))
                     : root.islandBottom ? Math.round(root.island.y - IrisFrame.band + root.island.height - height)
@@ -495,6 +501,7 @@ Item {
                 readonly property real room: {
                     const top = root.edgeClear("top")
                     if (root.fromDock) return root.dockTop - top
+                    if (root.fromBar) return root.height - root.barTop - root.edgeClear("bottom")
                     const bottom = root.edgeClear("bottom")
                     if (root.fromIsland && root.islandSide.length > 0) return root.height - top - bottom
                     if (root.fromIsland && root.islandBottom) return root.island.y - IrisFrame.band + root.island.height - top
@@ -502,7 +509,7 @@ Item {
                     return root.height - y - bottom
                 }
                 height: Math.min(body.implicitHeight, Math.max(Math.round(160 * stage.d), surface.room))
-                onClosed: { LauncherSearch.query = ""; if (root.here) IrisState.spotlightFromDock = false }
+                onClosed: { LauncherSearch.query = ""; if (root.here) { IrisState.spotlightFromDock = false; IrisState.spotlightFromBar = null } }
                 onSettledChanged: if (surface.settled && surface.open) stage.focusInput()
                 Behavior on height {
                     enabled: surface.settled

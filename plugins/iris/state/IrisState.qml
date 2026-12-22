@@ -128,6 +128,8 @@ Singleton {
     property bool dockShown: false
     // Spotlight was asked for from the Dock: it grows out of it, until it closes.
     property bool spotlightFromDock: false
+    // From the apps in the bar: { screen, x } of their Applications button, in its window. It opens under it.
+    property var spotlightFromBar: null
     // Opens an app's windows or menu on the focused Dock: { appId, mode: "windows" | "menu" }.
     property var dockMenuRequest: null
     property var dockSlide: null

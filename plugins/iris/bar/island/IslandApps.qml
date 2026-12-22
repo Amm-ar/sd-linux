@@ -14,6 +14,7 @@ import qs.modules.iris.dock
 
 // The Dock in the bar: Applications, then pinned apps, then the others open. A dot under an open app, longer under the
 // one in use. A click opens, brings back or sets aside; an app with several windows lists them. Right-click: its menu.
+// Dragged, an icon moves along the row.
 Flickable {
     id: apps
 
@@ -28,7 +29,57 @@ Flickable {
 
     readonly property real d: IrisStyle.density
     readonly property bool launcher: Config.options?.iris?.dock?.launcher ?? true
-    readonly property var list: IrisDockOrder.entries
+    readonly property var list: {
+        const base = IrisDockOrder.entries
+        if (!apps.slideIds) return base
+        const byId = {}
+        for (const e of base) byId[e.appId] = e
+        const out = apps.slideIds.filter(id => id === "SEPARATOR" || byId[id] !== undefined)
+            .map(id => id === "SEPARATOR" ? ({ appId: "SEPARATOR" }) : byId[id])
+        for (const e of base) if (e.appId !== "SEPARATOR" && !apps.slideIds.includes(e.appId)) out.push(e)
+        return out
+    }
+    readonly property real gapSize: Math.round(9 * apps.d)
+
+    // Dragged along the row, an icon takes the place nearest the pointer; let go, the order is kept as the Dock kept it.
+    readonly property bool reorder: Config.options?.iris?.dock?.reorder ?? true
+    property string slideApp: ""
+    property var slideIds: null
+    property real slideAt: 0
+    function centreIn(ids: var, appId: string): real {
+        let at = apps.launcher ? apps.size : 0
+        for (const id of ids) {
+            const w = id === "SEPARATOR" ? apps.gapSize : apps.size
+            if (id === appId) return at + w / 2
+            at += w
+        }
+        return at
+    }
+    function slideBegin(appId: string): void {
+        apps.slideIds = IrisDockOrder.entries.map(e => e.appId)
+        apps.slideApp = appId
+    }
+    function slideTo(along: real): void {
+        if (!apps.slideApp) return
+        apps.slideAt = along
+        const others = apps.slideIds.filter(id => id !== apps.slideApp)
+        let best = apps.slideIds
+        let bestDistance = Math.abs(apps.centreIn(best, apps.slideApp) - along)
+        for (let k = 0; k <= others.length; k++) {
+            const ids = others.slice(0, k).concat([apps.slideApp], others.slice(k))
+            // A separator never ends up first or last.
+            if (ids[0] === "SEPARATOR" || ids[ids.length - 1] === "SEPARATOR") continue
+            const distance = Math.abs(apps.centreIn(ids, apps.slideApp) - along)
+            if (distance < bestDistance - 0.5) { best = ids; bestDistance = distance }
+        }
+        if (best !== apps.slideIds) apps.slideIds = best
+    }
+    function slideEnd(): void {
+        if (!apps.slideApp) return
+        IrisDockOrder.drop(apps.slideApp, apps.slideIds)
+        apps.slideApp = ""
+        apps.slideIds = null
+    }
     readonly property int focusedId: NiriService.activeWindow?.id ?? -1
     readonly property color ink: apps.light ? IrisStyle.inkOnLight : IrisStyle.text
 
@@ -38,6 +89,7 @@ Flickable {
     contentHeight: row.implicitHeight
     flickableDirection: apps.vertical ? Flickable.VerticalFlick : Flickable.HorizontalFlick
     boundsBehavior: Flickable.StopAtBounds
+    interactive: false // the wheel scrolls it; a drag moves an icon
     clip: true
 
     readonly property string sortingConsumer: "irisBarApps:" + apps.screenName
@@ -97,6 +149,10 @@ Flickable {
         flow: apps.vertical ? Grid.TopToBottom : Grid.LeftToRight
         verticalItemAlignment: Grid.AlignVCenter
         horizontalItemAlignment: Grid.AlignHCenter
+        move: Transition {
+            enabled: IrisStyle.motionEnabled
+            NumberAnimation { properties: "x,y"; duration: IrisStyle.duration(180); easing.type: IrisStyle.feedbackEasing }
+        }
 
         MouseArea {
             id: launcherButton
@@ -110,6 +166,11 @@ Flickable {
             onClicked: {
                 if (!GlobalStates.searchOpen && (Config.options?.iris?.dock?.launcherOpens ?? "apps") === "apps")
                     IrisState.spotlightQuery = Config.options?.search?.prefix?.app ?? ">"
+                if (!GlobalStates.searchOpen) {
+                    const at = launcherButton.mapToItem(null, 0, 0)
+                    IrisState.spotlightFromDock = false
+                    IrisState.spotlightFromBar = { screen: apps.screenName, x: at.x, y: at.y + launcherButton.height }
+                }
                 GlobalStates.searchOpen = !GlobalStates.searchOpen
             }
             Rectangle {
@@ -135,8 +196,15 @@ Flickable {
                 id: slot
                 required property var modelData
                 readonly property bool gap: slot.modelData.appId === "SEPARATOR"
-                width: slot.gap ? (apps.vertical ? apps.size : Math.round(9 * apps.d)) : apps.size
-                height: slot.gap ? (apps.vertical ? Math.round(9 * apps.d) : apps.size) : apps.size
+                width: slot.gap ? (apps.vertical ? apps.size : apps.gapSize) : apps.size
+                height: slot.gap ? (apps.vertical ? apps.gapSize : apps.size) : apps.size
+                readonly property bool held: apps.slideApp === slot.modelData.appId
+                z: slot.held ? 2 : 0
+                // Held, it stays under the pointer while the others make way.
+                transform: Translate {
+                    x: slot.held && !apps.vertical ? apps.slideAt - slot.x - slot.width / 2 : 0
+                    y: slot.held && apps.vertical ? apps.slideAt - slot.y - slot.height / 2 : 0
+                }
 
                 Rectangle {
                     visible: slot.gap
@@ -157,10 +225,31 @@ Flickable {
                     readonly property bool hidden: button.open && button.windows.every(window => MinimizedWindows.isMinimized(window.niriWindowId ?? -1))
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
                     hoverEnabled: true
+                    preventStealing: true
+                    property real pressAlong: NaN
+                    property bool dragged: false
+                    function along(mouse): real {
+                        const p = button.mapToItem(row, mouse.x, mouse.y)
+                        return apps.vertical ? p.y : p.x
+                    }
+                    onPressed: mouse => {
+                        button.dragged = false
+                        button.pressAlong = mouse.button === Qt.LeftButton && apps.reorder ? button.along(mouse) : NaN
+                    }
+                    onPositionChanged: mouse => {
+                        if (!Number.isFinite(button.pressAlong) || !button.pressed) return
+                        const at = button.along(mouse)
+                        if (!button.dragged && Math.abs(at - button.pressAlong) < 6 * apps.d) return
+                        if (!button.dragged) { button.dragged = true; apps.slideBegin(slot.modelData.appId) }
+                        apps.slideTo(at)
+                    }
+                    onReleased: if (button.dragged) apps.slideEnd()
+                    onCanceled: if (button.dragged) { apps.slideApp = ""; apps.slideIds = null; button.dragged = false }
                     cursorShape: Qt.PointingHandCursor
                     Accessible.role: Accessible.Button
                     Accessible.name: apps.nameOf(slot.modelData.appId)
                     onClicked: mouse => {
+                        if (button.dragged) return
                         if (mouse.button === Qt.RightButton) {
                             menu.model = apps.menuFor(slot.modelData)
                             menu.requestOpen()
@@ -220,7 +309,7 @@ Flickable {
                     }
                     StyledToolTip {
                         text: apps.nameOf(slot.modelData.appId)
-                        extraVisibleCondition: button.containsMouse && !menu.active
+                        extraVisibleCondition: button.containsMouse && !menu.active && !apps.slideApp
                     }
                     IrisDesktopMenu {
                         id: menu
