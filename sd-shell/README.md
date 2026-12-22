@@ -14,4 +14,5 @@ Settings live in `~/.config/sd-shell/settings.json`.
 | 3 | Control Center (Wi-Fi, Bluetooth, sound, brightness, media, dark mode), lock screen | |
 | 4 | Battery care and fan, modem/SIM/SMS/hotspot, clipboard and screenshots, touch and cleaning mode | |
 | 5 | System Settings, Mac style | |
-| 6 | Dotfiles and install script; switch the labwc login; remove inir, iris and niri | |
+| 6 | Login screen: a macOS-style SDDM theme (account picture, name, password field, clock, light/dark), the boot splash to match | |
+| 7 | Dotfiles and install script; switch the labwc login; remove inir, iris and niri | |
