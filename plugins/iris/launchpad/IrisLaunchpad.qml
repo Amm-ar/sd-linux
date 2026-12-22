@@ -20,7 +20,9 @@ PanelWindow {
 
     screen: Quickshell.screens.find(s => s.name === (GlobalStates.focusedScreen?.name ?? "")) ?? Quickshell.screens[0]
     color: "transparent"
-    exclusionMode: ExclusionMode.Ignore
+    // Between the menu bar and the Dock, as a Mac's: both stay in sight and take their own clicks (a layer that went
+    // away under a still pointer handed labwc no pointer back, so the Dock's button could not open it again).
+    exclusionMode: ExclusionMode.Normal
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell:iris-launchpad"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
@@ -93,7 +95,7 @@ PanelWindow {
         Rectangle {
             id: field
             anchors.horizontalCenter: parent.horizontalCenter
-            y: Math.round(48 * root.d)
+            y: Math.round(28 * root.d)
             width: Math.round(240 * root.d)
             height: Math.round(30 * root.d)
             radius: Math.round(8 * root.d)
@@ -246,19 +248,22 @@ PanelWindow {
             id: dots
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Math.round(110 * root.d)
-            spacing: Math.round(10 * root.d)
+            anchors.bottomMargin: Math.round(20 * root.d)
+            spacing: 0
             visible: root.pages > 1
             Repeater {
                 model: root.pages
+                // A dot of 8, a target of 24: easy to hit.
                 delegate: MouseArea {
                     required property int index
-                    width: Math.round(8 * root.d)
+                    width: Math.round(24 * root.d)
                     height: width
                     cursorShape: Qt.PointingHandCursor
                     onClicked: pager.currentIndex = index
                     Rectangle {
-                        anchors.fill: parent
+                        anchors.centerIn: parent
+                        width: Math.round(8 * root.d)
+                        height: width
                         radius: width / 2
                         color: "#ffffff"
                         opacity: pager.currentIndex === parent.index ? 0.95 : 0.35
