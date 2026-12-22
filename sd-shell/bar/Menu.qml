@@ -6,8 +6,11 @@ PopupWindow {
     id: root
     property Item opener
     property var rows: []
+    // Under its opener, or at a point of it (a right-click): at.x, at.y >= 0.
+    property point at: Qt.point(-1, -1)
     anchor.item: opener
-    anchor.rect.y: opener ? opener.height + 2 : 0
+    anchor.rect.x: at.x >= 0 ? at.x : 0
+    anchor.rect.y: at.y >= 0 ? at.y : (opener ? opener.height + 2 : 0)
     grabFocus: true
     color: "transparent"
     implicitWidth: 240
