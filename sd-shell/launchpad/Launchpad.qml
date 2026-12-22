@@ -63,6 +63,9 @@ PanelWindow {
         clip: true
         opacity: Shell.launchpadOpen ? 1 : 0
         Behavior on opacity { NumberAnimation { id: fade; duration: 180; easing.type: Easing.OutCubic } }
+        // The icons settle in from a little larger, as the Mac's Launchpad opens.
+        scale: Shell.launchpadOpen ? 1 : 1.06
+        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
         Image {
             id: wallpaper
             width: root.width; height: root.height

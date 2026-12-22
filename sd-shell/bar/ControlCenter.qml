@@ -96,6 +96,10 @@ PanelWindow {
     Column {
         anchors { top: parent.top; topMargin: 6; right: parent.right; rightMargin: 8 }
         width: 320
+        // In from the menu bar: a fade and a short drop.
+        opacity: root.visible ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 140 } }
+        transform: Translate { y: root.visible ? 0 : -8; Behavior on y { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } } }
         spacing: 8
         MouseArea { width: parent.width; height: col.height
             Column {

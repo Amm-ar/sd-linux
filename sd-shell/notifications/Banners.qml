@@ -32,6 +32,10 @@ PanelWindow {
                 width: column.width
                 height: card.height
                 hoverEnabled: true
+                // Each new banner slides in from the right.
+                transform: Translate { id: slide; x: 380 }
+                Component.onCompleted: slideIn.start()
+                NumberAnimation { id: slideIn; target: slide; property: "x"; to: 0; duration: 260; easing.type: Easing.OutCubic }
                 onClicked: {
                     const action = banner.modelData.actions.find(a => a.identifier === "default") // only the default: never "Delete" by a click
                     action?.invoke()

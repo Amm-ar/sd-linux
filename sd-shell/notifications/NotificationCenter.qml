@@ -25,6 +25,10 @@ PanelWindow {
     Flickable {
         anchors { top: parent.top; topMargin: 6; right: parent.right; rightMargin: 8; bottom: parent.bottom; bottomMargin: 8 }
         width: 340
+        // In from the screen's right edge, as the Mac's.
+        opacity: root.visible ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 160 } }
+        transform: Translate { x: root.visible ? 0 : 60; Behavior on x { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } } }
         contentHeight: column.height
         clip: true
         MouseArea { width: parent.width; height: column.height }

@@ -22,6 +22,9 @@ PopupWindow {
     implicitHeight: column.implicitHeight + 10
     Rectangle {
         anchors.fill: parent
+        // A quick fade in, as a Mac's menus open.
+        opacity: root.visible ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 90 } }
         radius: 8
         color: Theme.popover
         border.width: 1
